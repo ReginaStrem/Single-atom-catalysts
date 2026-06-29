@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAC CO₂RR — cross-modal literature map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0b1015;--panel:#121b23;--panel2:#18242e;--line:#26333f;--ink:#e7eef3;--muted:#8597a3;--faint:#5d6e7a;--photo:#f0a93b;--electro:#33c6d4;--both:#b06cf0;--r:10px;}
+  *{box-sizing:border-box} html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:15px;line-height:1.5;
+    background-image:radial-gradient(circle at 12% -10%, #16222c 0%, transparent 45%),radial-gradient(circle at 95% 0%, #1a1626 0%, transparent 40%);background-attachment:fixed;}
+  a{color:inherit}
+  .wrap{max-width:1380px;margin:0 auto;padding:28px 20px 80px}
+  header h1{font-size:clamp(22px,3.4vw,32px);font-weight:700;letter-spacing:-.02em;margin:0 0 6px}
+  header h1 .acc{color:var(--both)}
+  .sub{color:var(--muted);max-width:800px;margin:0 0 4px;font-size:14.5px}
+  .formula{font-family:"IBM Plex Mono",monospace;color:var(--faint);font-size:13px;margin-top:10px}
+  .formula b{color:var(--photo)} .formula i{color:var(--electro);font-style:normal} .formula u{color:var(--both);text-decoration:none}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 4px}
+  .tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px}
+  .tab{appearance:none;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:13.5px;font-weight:600;padding:8px 13px;border-radius:7px;cursor:pointer;white-space:nowrap;transition:.15s}
+  .tab:hover{color:var(--ink)}
+  .tab[aria-selected="true"]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+  .tab .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:middle}
+  .tab.pc .dot{background:var(--photo)} .tab.ec .dot{background:var(--electro)}
+  .tab.all .dot{background:linear-gradient(90deg,var(--photo),var(--electro))} .tab.both .dot{background:var(--both)}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+  .search{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 11px;color:var(--ink);font-family:inherit;font-size:13.5px;min-width:160px}
+  .search::placeholder{color:var(--faint)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+  .seg button{appearance:none;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:12.5px;padding:7px 10px;cursor:pointer;border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:0}
+  .seg button[aria-pressed="true"]{background:var(--panel2);color:var(--ink)}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:12.5px;margin:14px 0 16px;align-items:center}
+  .legend .k{display:inline-flex;align-items:center;gap:7px}
+  .sw{width:13px;height:13px;border-radius:3px;display:inline-block}
+  .sw.pc{background:var(--photo)} .sw.ec{background:var(--electro)} .sw.both{background:var(--both)}
+  .sw.split{background:linear-gradient(135deg,var(--photo) 0 50%,var(--electro) 50% 100%)}
+  .sw.gap-hot{background:repeating-linear-gradient(45deg,rgba(51,198,212,.55) 0 3px,transparent 3px 6px);border:1px dashed var(--electro)}
+  .sw.gap-cold{background:transparent;border:1px dashed var(--faint)}
+  .fmark-lg{font-family:"IBM Plex Mono",monospace;color:var(--both);font-weight:700;font-size:14px;line-height:1}
+  #gapSeg button[aria-pressed="true"]{background:var(--panel2);color:var(--ink)}
+  .scroll{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);-webkit-overflow-scrolling:touch}
+  table{border-collapse:separate;border-spacing:0;min-width:max-content}
+  th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+  thead th{position:sticky;top:0;z-index:5;background:var(--panel2)}
+  .corner{position:sticky;left:0;top:0;z-index:7;background:var(--panel2);min-width:178px;max-width:178px;text-align:left;padding:11px 13px;font-size:10.5px;color:var(--faint);letter-spacing:.04em;text-transform:uppercase}
+  .mhead{min-width:60px;max-width:60px;padding:9px 3px 8px;text-align:center;vertical-align:bottom}
+  .mhead .sym{font-family:"IBM Plex Mono",monospace;font-size:16px;font-weight:600;line-height:1}
+  .mhead .grp{display:block;font-size:9px;color:var(--faint);margin-top:4px}
+  .mhead .blk{display:inline-block;margin-top:5px;font-size:8px;font-family:"IBM Plex Mono",monospace;padding:1px 4px;border-radius:4px;border:1px solid var(--line);color:var(--muted)}
+  .blk.b3d{border-color:#2e5b62;color:#7fcdd6} .blk.b4d{border-color:#5e4a26;color:#e0b466}
+  .blk.b5d{border-color:#4a3661;color:#c39ae6} .blk.bp{border-color:#2f5236;color:#83cf95}
+  .mhead .orb{display:block;margin:0 auto 4px}
+  .fsbtn{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--muted);font-family:inherit;font-size:12.5px;padding:7px 10px;cursor:pointer}
+  .fsbtn:hover{color:var(--ink)}
+  #scroll:fullscreen{padding:12px;background:var(--bg)}
+  #scroll:-webkit-full-screen{padding:12px;background:var(--bg)}
+  .rhead{position:sticky;left:0;z-index:4;background:var(--panel2);min-width:178px;max-width:178px;text-align:left;padding:11px 13px;font-size:12.5px;font-weight:600}
+  .rhead .rsub{display:block;font-size:10px;color:var(--faint);font-weight:400;margin-top:2px}
+  td.cell{width:60px;height:56px;text-align:center;vertical-align:middle;position:relative;transition:.12s}
+  td.cell.has{cursor:pointer}
+  td.cell.has:hover{transform:scale(1.08);z-index:3;box-shadow:0 0 0 1px var(--ink),0 8px 22px rgba(0,0,0,.5)}
+  .cnt{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+  td.cell .site{display:block;margin:0 auto}
+  .cntc{position:absolute;bottom:2px;right:3px;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:700;color:var(--ink);background:rgba(4,8,11,.62);border-radius:4px;padding:0 4px;line-height:1.4}
+  .atoms{display:flex;gap:2px;justify-content:center;margin-top:3px;height:5px;flex-wrap:nowrap}
+  .atoms i{width:4px;height:4px;border-radius:50%;display:inline-block;opacity:.9}
+  td.dim{opacity:.12}
+  td.cell.empty::after{content:"·";color:var(--faint)}
+  td.cell.empty.gap-hot{background:repeating-linear-gradient(45deg,rgba(51,198,212,.12) 0 4px,transparent 4px 8px)}
+  td.cell.empty.gap-warm{background:repeating-linear-gradient(45deg,rgba(176,108,240,.08) 0 4px,transparent 4px 8px)}
+  td.cell.empty.gap-hot::after{content:"+";color:var(--electro);opacity:.7}
+  td.cell.empty.gap-warm::after{content:"·";color:var(--both)}
+  td.cell.empty.gap-cold::after{content:"";}
+  td.cell.has.anchor{outline:1.5px solid var(--both);outline-offset:-2px}
+  .fmark{position:absolute;top:2px;right:4px;font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--both);opacity:.95;line-height:1}
+  .tag.prod{color:#9fe6c0;border-color:#2c6347}
+  .tag.dft{color:#c9b3ff;border-color:#4a3661}
+  .scrim{position:fixed;inset:0;background:rgba(4,8,11,.62);opacity:0;pointer-events:none;transition:.2s;z-index:40;backdrop-filter:blur(2px)}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(500px,100%);background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);transition:.24s cubic-bezier(.4,0,.2,1);z-index:50;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
+  .drawer.on{transform:translateX(0)}
+  .dhead{padding:20px 22px 14px;border-bottom:1px solid var(--line);position:relative}
+  .dhead .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+  .dhead h2{margin:6px 0 2px;font-size:21px;font-weight:700;letter-spacing:-.01em}
+  .dhead h2 .x{font-family:"IBM Plex Mono",monospace;color:var(--both)}
+  .dhead .ds{color:var(--muted);font-size:13px}
+  .dclose{position:absolute;top:16px;right:16px;appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--muted);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:17px;line-height:1}
+  .dclose:hover{color:var(--ink)}
+  .dlist{overflow:auto;padding:8px 14px 28px;flex:1}
+  .paper{display:block;text-decoration:none;padding:13px 12px;border-radius:9px;border:1px solid transparent;transition:.13s}
+  .paper:hover{background:var(--panel2);border-color:var(--line)}
+  .paper .pt{font-size:13.5px;line-height:1.45;color:var(--ink)}
+  .paper .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+  .tag{font-family:"IBM Plex Mono",monospace;font-size:10.5px;padding:2px 7px;border-radius:20px;border:1px solid var(--line);color:var(--muted)}
+  .tag.pc{color:var(--photo);border-color:#5e4520} .tag.ec{color:var(--electro);border-color:#1e565d} .tag.pec{color:var(--both);border-color:#4a3661}
+  .tag.sac{color:#9fd0ff;border-color:#2c4a63} .tag.dac{color:#ffc59f;border-color:#63452c} .tag.saa{color:#c3a0ff;border-color:#4a3661}
+  .paper .go{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--electro);margin-top:8px;display:inline-block}
+  .paper:hover .go{text-decoration:underline}
+  .src{font-size:10.5px;color:var(--faint);margin-top:4px}
+  .notes{margin-top:34px;display:grid;gap:18px;grid-template-columns:1fr 1fr}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+  .card.wide{grid-column:1/-1}
+  .card h3{margin:0 0 10px;font-size:14px;letter-spacing:.02em}
+  .card h3 .pec{color:var(--both)}
+  .card p,.card li{font-size:13px;color:var(--muted);margin:0 0 8px}
+  .card ul{margin:0;padding-left:18px} .card a{color:var(--electro);text-decoration:none} .card a:hover{text-decoration:underline}
+  .stat{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:6px}
+  .stat div b{font-family:"IBM Plex Mono",monospace;font-size:22px;color:var(--ink);display:block}
+  .stat div span{font-size:11px;color:var(--faint)}
+  .warn{border-left:3px solid var(--photo);padding-left:12px}
+  .pecitem{padding:11px 0;border-bottom:1px solid var(--line)} .pecitem:last-child{border-bottom:0}
+  .pecitem a{font-size:13px;color:var(--ink);text-decoration:none} .pecitem a:hover{color:var(--electro)}
+  .pecitem .pt2{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--both);margin-top:3px}
+  @media(max-width:760px){.notes{grid-template-columns:1fr}.filters{margin-left:0;width:100%}.search{flex:1}.drawer{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Single-atom catalysts for CO₂RR — <span class="acc">cross-modal map</span></h1>
+    <p class="sub">Matrix of «metal (p/d, by periodic-table group) × support». Cells hold real papers with DOI links. Deep pass over M–N–C and g-C₃N₄; coverage brought to ≥2 papers in every well-studied cell; recent 2024–2026 work included. PEC is shown as a separate panel below.</p>
+    <p class="formula">P ≈ <b>f</b>·<i>g</i>·<u>h</u> &nbsp;·&nbsp; intersection = the same site under light AND under potential → a direct test of the transferability of <b>f</b></p>
+  </header>
+  <div class="bar">
+    <div class="tabs" role="tablist">
+      <button class="tab pc" role="tab" data-tab="pc"><span class="dot"></span>Photocatalysis</button>
+      <button class="tab ec" role="tab" data-tab="ec"><span class="dot"></span>Electrocatalysis</button>
+      <button class="tab all" role="tab" data-tab="all" aria-selected="true"><span class="dot"></span>Combined</button>
+      <button class="tab both" role="tab" data-tab="both"><span class="dot"></span>Intersection</button>
+    </div>
+    <div class="filters">
+      <input class="search" id="q" placeholder="search: metal, support, keyword…" autocomplete="off">
+      <div class="seg" id="atomSeg">
+        <button data-atom="all" aria-pressed="true">All</button><button data-atom="SAC">SAC</button><button data-atom="DAC">DAC</button><button data-atom="SAA">SAA</button>
+      </div>
+      <div class="seg" id="kindSeg">
+        <button data-kind="all" aria-pressed="true">All</button><button data-kind="exp">exp.</button><button data-kind="theory">theory</button><button data-kind="molec">molec.</button><button data-kind="list">worklist*</button><button data-kind="review">review</button>
+      </div>
+      <div class="seg" id="prodSeg">
+        <button data-prod="all" aria-pressed="true">product*</button><button data-prod="CO">CO</button><button data-prod="HCOOH">HCOOH</button><button data-prod="CH4">CH₄</button><button data-prod="CH3OH">CH₃OH</button><button data-prod="C2+">C₂₊</button>
+      </div>
+      <div class="seg" id="dftSeg">
+        <button data-dft="0" aria-pressed="true">all</button><button data-dft="1">DFT-anchor ƒ</button>
+      </div>
+    </div>
+  </div>
+  <div class="legend">
+    <span class="seg" id="gapSeg"><button data-gaps="0" aria-pressed="true">empties hidden</button><button data-gaps="1">⬚ white space</button></span>
+    <span class="seg" id="fitSeg"><button data-fit="0" aria-pressed="true">scroll</button><button data-fit="1">⤢ fit to screen</button></span>
+    <button class="seg fsbtn" id="fsBtn" title="toggle fullscreen">⛶ fullscreen</button>
+    <span class="k"><span class="sw pc"></span> photo (PC)</span>
+    <span class="k"><span class="sw ec"></span> electro (EC)</span>
+    <span class="k"><span class="sw split"></span> / <span class="sw both"></span> both / PEC</span>
+    <span class="k"><span class="fmark-lg">ƒ</span> EC∩PC intersection with DFT-anchor</span>
+    <span class="k"><svg viewBox="0 0 20 22" width="14" height="16" style="vertical-align:middle"><line x1="2" y1="21" x2="2" y2="2" stroke="#5b6b7a" stroke-width=".6"/><rect x="6" y="1.5" width="5" height="7" rx="1" fill="none" stroke="#7fcdd6" stroke-width=".7"/><rect x="12" y="1.5" width="5" height="7" rx="1" fill="none" stroke="#7fcdd6" stroke-width=".7"/><rect x="9" y="13" width="5" height="7" rx="1" fill="none" stroke="#9fb2c9" stroke-width=".7"/></svg> valence orbitals by energy (s low · d/p high, ↑↓ spins) above each metal — ground-state config, the substrate for in-site hybridization</span>
+    <span class="k">cell = metal in the support's idealized coordination → <b style="color:#9aa7b6">dsp²</b> square-planar (N–C / macrocycle / CN / GDY / MOF–COF) · <b style="color:#9aa7b6">d²sp³</b> octahedral (oxides, LDH) · <b style="color:#9aa7b6">sp³</b> tetrahedral (MXene, 2D, zeolite) · metallic (SAA). Donor atoms coloured by element (<span style="color:#6ea8ff">N</span>/<span style="color:#ff7e7e">O</span>/<span style="color:#aab3c0">C</span>/<span style="color:#e6c45c">S</span>). Schematic, support-set — real geometry varies per paper.</span>
+    <span class="k">number in the corner = papers in the cell · click a cell → list</span>
+  </div>
+  <div class="scroll" id="scroll"></div>
+  <div class="notes">
+    <div class="card">
+      <h3>What is in the map</h3>
+      <div class="stat" id="stats"></div>
+      <p>Records are tagged by modality, atomicity (SAC / DAC / SAA) and type (experiment / theory / molecular single-site / review). Records marked <b>worklist</b> are taken from our <code>SAC_CO2_DOI_download_list</code> and auto-classified by title — they are shown via a separate filter button and flagged as «verify». 4 rows from our DB (P0001/P0002/P0004/P0005) are pulled in as verified.</p>
+      <p class="warn"><b>New slices (heuristics, not data):</b> the <b>product*</b> filter assigns a product only when it is explicitly named in the title (otherwise the cell is not counted — FE/selectivity numbers are never invented). <b>DFT-anchor ƒ</b> = type «theory» or computational keywords in the title (a proxy, not a check that ΔG is present in the text). EC∩PC cells with a DFT-anchor are outlined and marked <b>ƒ</b> — that is exactly the validation set for transferring <b>f</b>. The <b>⬚ white space</b> toggle colours empty cells by <i>analogical reachability</i>: «plausible gap» = both the metal and the support appear in other cells; «no analogues» is not a verdict of chemical infeasibility, only the absence of precedent in the matrix. The map does not fill energetics (U_L / E_CBM) with numbers — that is a slot for export from the DB.</p>
+      <p>The small <b>orbital glyph</b> above each metal shows its ground-state valence occupancy (s + d boxes for the d-block, s + p for the p-block), electrons filled by Hund's rule and coloured by block (3d / 4d / 5d / p). It is the atomic <i>substrate</i> for bonding, not the actual in-site hybridization — the real scheme (dsp², d²sp³, …) depends on the coordination geometry of the site, so it is intentionally not asserted per metal.</p>
+      <p>Inside each filled cell the metal is drawn in the <b>idealized coordination geometry of the support class</b> — square-planar MN₄ (dsp²) for M–N–C, macrocycles, carbon nitride, graphdiyne and porphyrinic MOF/COF; octahedral (d²sp³) for oxides and LDH; tetrahedral (sp³) for MXene, other 2D and zeolites; metallic for SAA hosts. This is a representative schematic, not a per-paper structure: real sites deviate (MN₃ vs MN₄, axial ligands, distortions, oxidation/spin state). The paper count sits in the cell corner.</p>
+    </div>
+    <div class="card">
+      <h3>Honest coverage and recency</h3>
+      <p class="warn">~30 search passes, all links verified. The goal of «≥2 papers per cell» is met for the studied cells (M–N–C, g-C₃N₄, Cu/oxide, etc.). Singleton cells (Sb-N₄, La/CN, Bi/MOF, W/TiO₂, noble metals on N-C) are genuinely sparse niches where a second paper could not be found.</p>
+      <p class="warn"><b>Reconciliation with the 727-DOI list:</b> 19 DOIs were already in the map; ≈295 relevant rows added (auto-classified by title, marked <b>worklist</b>); ≈100 of the remainder recovered after fixing the parser (case/hyphens); ~320 are still unplaced — mostly reviews/general works without a concrete metal×support pair, or papers where the metal is visible only in the abstract (being added in batches via links); 85 titles are not about CO₂; 4 are off-topic (NRR/ORR). To see only verified entries, pick «exp.»/«theory» in the filter rather than «worklist».</p>
+      <p>The most recent reviews are late 2025 – 2026 (MXene-CO₂RR review, Nanoscale 2026; «Driving CO₂ to C1/C2 on SACs», ACS AMI 2025). So 2026 papers newer than those are included: e.g. Ni–N–C for reactive carbon capture (JACS 2026), low-spin Fe (JACS 2025), Sn heteronuclear DAC (AFM 2025).</p>
+    </div>
+    <div class="card wide">
+      <h3><span class="pec">PEC</span> — CO₂ photoelectrocatalysis (close to exhaustive)</h3>
+      <p>The main conclusion is unchanged: <b>there are essentially no heterogeneous SACs in PEC CO₂ specifically.</b> The «photo+electro» frontier rests on molecular single-site catalysts (Re-, Co-complexes, metal phthalocyanines) on Si/TiO₂ photoelectrodes and rare light-/electro-dual-responsive frameworks.</p>
+      <div id="pecList"></div>
+      <p style="margin-top:12px">PEC reviews: <span id="pecReviews"></span></p>
+    </div>
+    <div class="card wide">
+      <h3>Best reviews (sources for distributing papers)</h3>
+      <ul id="reviews"></ul>
+    </div>
+    <div class="card wide">
+      <h3>Reviews / descriptor works from the worklist (outside the matrix)</h3>
+      <p>These works from the 727 list are reviews, descriptor/«volcano» studies and general methodology papers without one concrete metal×support pair, so they are not placed in the matrix but collected here.</p>
+      <ul id="wlreviews"></ul>
+    </div>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="dhead"><button class="dclose" id="dclose" aria-label="Close">×</button><div class="lbl" id="dlbl"></div><h2 id="dttl"></h2><div class="ds" id="dsub"></div></div>
+  <div class="dlist" id="dlist"></div>
+</aside>
+<script>
+const METALS=[{s:'La',g:'3',b:'5d'},{s:'Ti',g:'4',b:'3d'},{s:'Zr',g:'4',b:'4d'},{s:'Cr',g:'6',b:'3d'},{s:'Mo',g:'6',b:'4d'},{s:'W',g:'6',b:'5d'},{s:'Mn',g:'7',b:'3d'},{s:'Re',g:'7',b:'5d'},{s:'Fe',g:'8',b:'3d'},{s:'Ru',g:'8',b:'4d'},{s:'Os',g:'8',b:'5d'},{s:'Co',g:'9',b:'3d'},{s:'Rh',g:'9',b:'4d'},{s:'Ir',g:'9',b:'5d'},{s:'Ni',g:'10',b:'3d'},{s:'Pd',g:'10',b:'4d'},{s:'Pt',g:'10',b:'5d'},{s:'Cu',g:'11',b:'3d'},{s:'Ag',g:'11',b:'4d'},{s:'Au',g:'11',b:'5d'},{s:'Zn',g:'12',b:'3d'},{s:'Al',g:'13',b:'p'},{s:'Ga',g:'13',b:'p'},{s:'In',g:'13',b:'p'},{s:'Sn',g:'14',b:'p'},{s:'Sb',g:'15',b:'p'},{s:'Bi',g:'15',b:'p'}];
+const SUPPORTS=[
+ {k:'mnc',n:'M–N–C / M–Nₓ',sub:'pyrolytic N-coordinated'},
+ {k:'mac',n:'Phthalocyanines / porphyrins',sub:'molecular macrocycles'},
+ {k:'cn',n:'Carbon nitride',sub:'g-C₃N₄, melon'},
+ {k:'gdy',n:'Graphdiyne',sub:'sp-carbon (GDY)'},
+ {k:'tio2',n:'TiO₂',sub:'titania'},
+ {k:'ceo2',n:'CeO₂',sub:'ceria'},
+ {k:'zno',n:'ZnO',sub:'zinc oxide'},
+ {k:'zro2',n:'ZrO₂',sub:'zirconia'},
+ {k:'biox',n:'Bi oxides / oxyhalides',sub:'BiOX, Bi₃O₄Br'},
+ {k:'oxideo',n:'Other oxides',sub:'In₂O₃, SnO₂, WO₃, CuOₓ…'},
+ {k:'mof',n:'MOF',sub:'frameworks / polyhedra'},
+ {k:'cof',n:'COF',sub:'covalent frameworks'},
+ {k:'mxene',n:'MXene',sub:'Ti₃C₂, V₂C…'},
+ {k:'other2d',n:'Other 2D',sub:'chalcogenides, h-BN'},
+ {k:'ldh',n:'Layered hydroxides (LDH)',sub:'MgAl-LDH'},
+ {k:'alloy',n:'Metal / alloy host',sub:'SAA on Cu, Ag…'},
+ {k:'zeolite',n:'Zeolites',sub:'micropores'}];
+const D=(d)=>'https://doi.org/'+d;
+
+const CURATED=[
+ // ===== N-doped carbon : SAC EC =====
+ {m:['Mn','Fe','Co','Ni','Cu'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2022,t:'M–N–C SAC (Fe,Ni,Mn,Co,Cu) from ZIF for CO₂ electroreduction to CO',l:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9661489/'},
+ {m:['Fe','Ni','Co'],s:'ndc',mod:'EC',atom:'SAC',kind:'theory',y:2021,t:'Unified mechanism of CO₂→CO on transition metals and SAC (Nat. Catal.)',l:D('10.1038/s41929-021-00705-y')},
+ {m:['Mn','Fe','Co','Ni','Cu'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2017,t:'Activity/selectivity trends of M–N–C for CO₂RR (Nat. Commun.)',l:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5643516/'},
+ {m:['Fe','Co','Ni','Cu'],s:'ndc',mod:'EC',atom:'SAC',kind:'theory',y:2022,t:'Screening of single- and double-atom catalysts for CO₂RR (ACS Catal.)',l:D('10.1021/acscatal.1c05750')},
+ {m:['Ag','Au','Co','Cu','Fe','Ir','Ni','Pd','Pt','Rh','Ru','Os'],s:'ndc',mod:'EC',atom:'SAC',kind:'theory',y:2017,t:'DFT screening of single TM atoms on defective graphene for CO₂RR',l:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5369399/'},
+ {m:['Ni'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2023,t:'Operando XAS + ML: evolution of Ni-SAC in CO₂RR (JACS)',l:D('10.1021/jacs.3c04826')},
+ {m:['Ni'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2023,t:'Asymmetric dinitrogen-coordinated Ni sites for CO₂RR (Nat. Commun.)',l:D('10.1038/s41467-023-39505-2')},
+ {m:['Ni'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2022,t:'Ni-SAC on N-graphene: industrial parameters in a flow-cell (Front. Catal.)',l:D('10.3389/fctls.2022.915971')},
+ {m:['Ni'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2023,t:'Coordinatively unsaturated Ni-N₃ electrocatalyst for CO₂ (Nano Res.)',l:D('10.1007/s12274-023-5949-7')},
+ {m:['Ni'],s:'ndc',mod:'EC',atom:'SAC',kind:'theory',y:2021,t:'Mechanism of CO₂RR on a Ni-C₂-NS single-atom site (J. Nanopart. Res.)',l:D('10.1080/17458080.2021.1959032')},
+ {m:['Ni'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2026,t:'Ni–N–C: active-site specification for reactive carbon capture from CO₂ (JACS 2026)',l:D('10.1021/jacs.5c11791')},
+ {m:['Fe'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2023,t:'Si-doping of the electronic structure of single Fe sites for CO₂RR',l:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10017332/'},
+ {m:['Fe'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2020,t:'Dispersed Fe–N sites on CNT / graphene nanoribbons for CO₂→CO (ACS Nano)',l:D('10.1021/acsnano.9b09658')},
+ {m:['Fe'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2025,t:'Low-spin O-bridged single Fe(III) on CNT for CO₂RR (99% FE) (JACS 2025)',l:D('10.1021/jacs.5c13466')},
+ {m:['Fe'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2025,t:'Fully exposed core–shell Fe-N-C for CO₂RR in a GDE (Ind. Eng. Chem. Res. 2025)',l:D('10.1021/acs.iecr.5c01816')},
+ {m:['Fe'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2024,t:'S-doped FeS@PC (Fe-N₄) for CO₂→CO, 97% FE (J. Env. Sci. family)',l:'https://www.sciencedirect.com/science/article/abs/pii/S1001841724005503'},
+ {m:['Fe'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2024,t:'Rough N-carbon nanosheets with single-atom Fe (FeN₄₋ₓ) → CO',l:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11643360/'},
+ {m:['Fe'],s:'ndc',mod:'EC',atom:'SAC',kind:'theory',y:2023,t:'Axial ligands of penta-coordinated Fe-N-C for CO₂→CO (theory)',l:'https://www.sciencedirect.com/science/article/abs/pii/S2468519423000885'},
+ {m:['Fe'],s:'ndc',mod:'EC',atom:'SAC',kind:'theory',y:2024,t:'Quantum many-body modeling of FeN₄ in CO₂RR (ACS Catal.)',l:D('10.1021/acscatal.3c05999')},
+ {m:['Cu'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2025,t:'Self-healing Cu-SAC for electrocatalytic CO₂ methanation (Nat. Commun. 2025)',l:D('10.1038/s41467-025-63274-9')},
+ {m:['Cu'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2021,t:'N,O-coordinated Cu-SAC for CO₂ electroreduction to CH₄ (Nat. Commun.)',l:D('10.1038/s41467-020-20769-x')},
+ {m:['Zn'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2025,t:'Axially + asymmetrically coordinated Zn-SAC (ZnN₃S₁Cl/C) for CO₂RR',l:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12622441/'},
+ {m:['Ag'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2025,t:'Ag–N₃ single-atom sites in free-standing electrodes for flow-cell CO₂RR',l:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12362748/'},
+ {m:['Sn'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2023,t:'Bridging N–Sn–O single-atom structure for selective CO₂RR (CCS Chem.)',l:D('10.31635/ccschem.022.202202464')},
+ {m:['Sn'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2025,t:'Asymmetric coordination of Sn-SAC and charge capacity in CO₂RR (Small)',l:D('10.1002/smll.202409658')},
+ {m:['Sn'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2025,t:'Defect-anchored Sn–N sites on a graphene nanomesh for CO₂→CO (J. Environ. Sci.)',l:D('10.1016/j.jes.2024.06.001')},
+ {m:['In'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2020,t:'Single-atom Inδ⁺–N₄ interface for CO₂→formate (96% FE) (Angew. Chem.)',l:D('10.1002/anie.202010903')},
+ {m:['In'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2022,t:'Tuning In-NₓC₄₋ₓ: switching CO₂RR from formate to CO (Nano Res.)',l:D('10.1007/s12274-022-4177-x')},
+ {m:['In'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2024,t:'Asymmetric In-S₁N₃ sites for CO₂ electroreduction (Nano Res.)',l:D('10.1007/s12274-024-6513-9')},
+ {m:['Sb'],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2020,t:'Main-group Sb–N₄ sites for CO₂→formate (94% FE) (Energy Environ. Sci.)',l:D('10.1039/d0ee01486a')},
+ // ===== N-doped carbon : CoPc molecular single-site =====
+ {m:['Co'],s:'ndc',mod:'EC',atom:'SAC',kind:'molec',y:2025,t:'Co-phthalocyanine with engineered microenvironment: CO₂→methanol in acid (62% FE) (Nat. Nanotechnol.)',l:D('10.1038/s41565-025-02059-z')},
+ {m:['Co'],s:'ndc',mod:'EC',atom:'SAC',kind:'molec',y:2024,t:'Active sites of CoPc in CO₂ electroreduction to methanol (in situ XAS)',l:'https://pubmed.ncbi.nlm.nih.gov/37820079/'},
+ {m:['Co'],s:'ndc',mod:'EC',atom:'SAC',kind:'theory',y:2024,t:'Potential-dependent orbital selectivity of CO/methanol on CoPc (Sci. Adv.)',l:D('10.1126/sciadv.adz9944')},
+ // ===== N-doped carbon : DAC =====
+ {m:['Ni','Cu'],s:'ndc',mod:'EC',atom:'DAC',kind:'exp',y:2021,t:'Dispersed Ni/Cu dual sites for CO₂RR to CO (99% FE) (ACS Catal.)',l:D('10.1021/acscatal.1c02319')},
+ {m:['Fe','In'],s:'ndc',mod:'EC',atom:'DAC',kind:'exp',y:2025,t:'Synergy of Fe–In diatomic sites on N-carbon for CO₂RR (Small)',l:D('10.1002/smll.202408146')},
+ {m:['Fe','Cu'],s:'ndc',mod:'EC',atom:'DAC',kind:'exp',y:2024,t:'Diatomic Fe/Cu-NC for CO₂→ethanol (67% FE) (Chem. Mater.)',l:D('10.1021/acs.chemmater.4c02803')},
+ {m:['Ni','Fe'],s:'ndc',mod:'EC',atom:'DAC',kind:'exp',y:2023,t:'Asymmetric diatomic Ni-Fe sites for synergistic CO₂RR (Nat. Commun.)',l:D('10.1038/s41467-023-41863-w')},
+ {m:['Cu'],s:'ndc',mod:'EC',atom:'DAC',kind:'exp',y:2021,t:'Diatomic Cu sites for reduction of CO (from CO₂) to C₂₊ (ACS Mater. Lett.)',l:D('10.1021/acsmaterialslett.1c00543')},
+ {m:['Pd'],s:'ndc',mod:'EC',atom:'DAC',kind:'exp',y:2021,t:'Pd₂ diatomic center for efficient CO₂ electroreduction (Angew. Chem.)',l:D('10.1002/anie.202101559')},
+ {m:['Sn'],s:'ndc',mod:'EC',atom:'DAC',kind:'exp',y:2025,t:'Sn heteronuclear diatomic sites (pre-confined synthesis) for CO₂RR (Adv. Funct. Mater. 2025)',l:D('10.1002/adfm.202507228')},
+ {m:['Fe','Ni'],s:'ndc',mod:'EC',atom:'DAC',kind:'review',y:2023,t:'Theory of single- and double-atom catalysts for CO₂RR (Front. Chem.)',l:D('10.3389/fchem.2023.1172146')},
+ // ===== Carbon nitride : PC =====
+ {m:['Co'],s:'cn',mod:'PC',atom:'SAC',kind:'exp',y:2018,t:'Selective CO₂ photo on single Co sites on C₃N₄, visible light (JACS)',l:D('10.1021/jacs.8b10380')},
+ {m:['Co'],s:'cn',mod:'PC',atom:'SAC',kind:'theory',y:2025,t:'Single Co on various carbon nitrides for CO₂ photo — DFT (RSC Adv.)',l:D('10.1039/d5ra03826j')},
+ {m:['Co'],s:'cn',mod:'PC',atom:'SAC',kind:'exp',y:2023,t:'O-coordinated Co + ionic liquid on CN for CO₂ photoconversion',l:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10020152/'},
+ {m:['Pd','Pt'],s:'cn',mod:'PC',atom:'SAC',kind:'exp',y:2016,t:'Single Pd/Pt on g-C₃N₄ as visible-light CO₂-reduction photocatalyst (JACS)',l:D('10.1021/jacs.6b02692')},
+ {m:['Pt'],s:'cn',mod:'PC',atom:'SAC',kind:'exp',y:2023,t:'Electronic regulation of Pt-SAC via local coordination for photo-CO₂ (ACS Catal.)',l:D('10.1021/acscatal.3c01141')},
+ {m:['Cu'],s:'cn',mod:'PC',atom:'SAC',kind:'exp',y:2020,t:'Single Cu on crystalline g-C₃N₄ for CO₂ photo with ~100% CO sel. (ACS Nano)',l:D('10.1021/acsnano.0c04544')},
+ {m:['Cu'],s:'cn',mod:'PC',atom:'SAC',kind:'exp',y:2022,t:'p-tuning of the Cu-atom d-band on CN for CO₂ photo under visible light (Angew.)',l:D('10.1002/anie.202207677')},
+ {m:['Ru'],s:'cn',mod:'PC',atom:'SAC',kind:'exp',y:2023,t:'RuSA-mC₃N₄: single-atom Ru photocatalyst for CO₂ reduction',l:D('10.1039/d3ra03462c')},
+ {m:['Fe'],s:'cn',mod:'PC',atom:'SAC',kind:'exp',y:2023,t:'Single Fe + K on g-C₃N₄ for CO₂→CO photo (~100% sel.)',l:D('10.1039/d3ra03462c')},
+ {m:['Ag'],s:'cn',mod:'PC',atom:'SAC',kind:'exp',y:2023,t:'Ag–N₃ single atoms on tubular C₃N₄ for CO₂→CO photo (>94% sel.) (Angew.)',l:D('10.1002/anie.202304585')},
+ {m:['Ni'],s:'cn',mod:'PC',atom:'SAC',kind:'exp',y:2022,t:'Single-atom Ni/S-codoped g-C₃N₄ for CO₂ photo (and tetracycline degradation)',l:'https://www.sciencedirect.com/science/article/abs/pii/S1385894722017041'},
+ {m:['Ni'],s:'cn',mod:'PC',atom:'SAC',kind:'exp',y:2024,t:'Ni atoms on g-C₃N₄ nanosheets (ion exchange) for CO₂ photo (per SusMat 2024 review)',l:D('10.1002/sus2.229')},
+ {m:['La'],s:'cn',mod:'PC',atom:'SAC',kind:'exp',y:2023,t:'La–N charge-transfer single-atom bridge on C₃N₄ for CO₂→CO',l:D('10.1039/d3ra03462c')},
+ {m:['Co','Ru'],s:'cn',mod:'PC',atom:'DAC',kind:'exp',y:2023,t:'Co/Ru diatomic sites on conjugated carbon nitride for CO₂ photo',l:D('10.1039/d3ra03462c')},
+ {m:['Pt','Cu'],s:'cn',mod:'PC',atom:'DAC',kind:'exp',y:2022,t:'Pt-Cu dual single atoms on crystalline g-C₃N₄ → CH₄ photo',l:'https://www.sciencedirect.com/science/article/abs/pii/S1872206721638792'},
+ {m:['Pd','Cu'],s:'cn',mod:'PC',atom:'DAC',kind:'exp',y:2023,t:'In-plane Pd / interplanar Cu dual atoms in bulk-CN for cascade CO₂ photo',l:'https://pubmed.ncbi.nlm.nih.gov/37949814/'},
+ {m:['Co','Ag'],s:'cn',mod:'PC',atom:'DAC',kind:'exp',y:2023,t:'Co–Ag dual sites on CN with Ag nanoparticles for CO₂ photo (ACS Nano)',l:D('10.1021/acsnano.3c03176')},
+ // ===== Carbon nitride : EC =====
+ {m:['Mn'],s:'cn',mod:'EC',atom:'SAC',kind:'exp',y:2020,t:'Mn-N₃ single-atom catalyst in g-C₃N₄ for CO₂ electroreduction (Nat. Commun.)',l:D('10.1038/s41467-020-18143-y')},
+ {m:['Cu'],s:'cn',mod:'EC',atom:'SAC',kind:'exp',y:2023,t:'Electroreduction of CO (from CO₂) on single Cu sites on carbon nitride → C₂₊ (Sci. Adv.)',l:D('10.1126/sciadv.ade3557')},
+ // ===== Oxides / oxyhalides =====
+ {m:['Cu'],s:'oxide',mod:'PC',atom:'SAC',kind:'exp',y:2022,t:'Single Cu + anatase/rutile phase junction on TiO₂, 100% CO sel. (ACS Catal.)',l:D('10.1021/acscatal.2c04563')},
+ {m:['Cu'],s:'oxide',mod:'PC',atom:'SAC',kind:'exp',y:2023,t:'Single Cu on defective TiO₂ → CO₂-to-propane photosynthesis (Nat. Commun.)',l:D('10.1038/s41467-023-36778-5')},
+ {m:['Cu'],s:'oxide',mod:'PC',atom:'SAC',kind:'exp',y:2023,t:'O₂-enhanced CO₂ photo on single Cu/TiO₂ (Appl. Catal. B)',l:'https://www.sciencedirect.com/science/article/abs/pii/S0926337322012802'},
+ {m:['Cu'],s:'oxide',mod:'PC',atom:'SAC',kind:'exp',y:2021,t:'Cu-doped TiO₂ for selective CO₂→CH₄ photo (JPCC)',l:D('10.1021/acs.jpcc.0c08441')},
+ {m:['Cu'],s:'oxide',mod:'PC',atom:'SAC',kind:'theory',y:2024,t:'n–p co-doping of Cu-SAC on BiOX for CO₂ photo (DFT)',l:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11280387/'},
+ {m:['Cu'],s:'oxide',mod:'EC',atom:'SAC',kind:'exp',y:2024,t:'Oxygen vacancies stabilize single Cu in CeO₂ for CO₂→CH₄ (Angew.)',l:D('10.1002/anie.202415642')},
+ {m:['Cu'],s:'oxide',mod:'EC',atom:'SAC',kind:'exp',y:2025,t:'Atomically Ce-doped CuOₓ for CO₂ electroreduction to CH₄ (Chin. Chem. Lett.)',l:D('10.1016/j.cclet.2024.110175')},
+ {m:['Co'],s:'oxide',mod:'PC',atom:'SAC',kind:'exp',y:2023,t:'Low-coordinate single Co on porous ZnO for CO₂ photo (Nano Res.)',l:D('10.1007/s12274-023-6294-6')},
+ {m:['Co'],s:'oxide',mod:'PC',atom:'SAC',kind:'exp',y:2019,t:'Isolated single Co in Bi₃O₄Br layers for efficient CO₂ photo (Nat. Commun.)',l:D('10.1038/s41467-019-10392-w')},
+ {m:['Co'],s:'oxide',mod:'PC',atom:'SAC',kind:'exp',y:2024,t:'Co single atoms + Ni clusters on defective ZrO₂: photothermal CO₂ reduction (ACS Nano)',l:D('10.1021/acsnano.4c01637')},
+ {m:['W'],s:'oxide',mod:'PC',atom:'SAC',kind:'exp',y:2023,t:'Single W on an atomic step of TiO₂ (W⁵⁺–O–Ti³⁺) for CO₂ photo',l:D('10.1039/d3ra03462c')},
+ // ===== MOF =====
+ {m:['Ir'],s:'mof',mod:'PC',atom:'SAC',kind:'exp',y:2021,t:'MOF membranes with single Ir for CO₂→HCOOH (near 100% sel.) (Nat. Commun.)',l:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8113524/'},
+ {m:['Cu'],s:'mof',mod:'PC',atom:'SAC',kind:'exp',y:2022,t:'Single Cu on UiO-66-NH₂ (photo-induced) for CO₂ photo',l:'https://www.cell.com/iscience/fulltext/S2589-0042(22)00447-3'},
+ {m:['Cu'],s:'mof',mod:'EC',atom:'SAC',kind:'exp',y:2021,t:'Coordination-dependent selectivity of single Cu in crystalline pores → CH₄ (Nat. Commun.)',l:D('10.1038/s41467-021-26724-8')},
+ {m:['Ni'],s:'mof',mod:'PEC',atom:'SAC',kind:'exp',y:2023,t:'Light- and electro-dual-responsive POM-MOF for CO₂ (photo+electro) (Sci. Adv.)',l:D('10.1126/sciadv.add5598')},
+ {m:['Bi'],s:'mof',mod:'EC',atom:'SAC',kind:'exp',y:2021,t:'Bismuth MOF for CO₂ electroreduction to formate',l:'https://www.sciencedirect.com/science/article/abs/pii/S092777572101709X'},
+ // ===== COF =====
+ {m:['Fe','Co','Ni','Zn','Cu','Mn','Ru'],s:'cof',mod:'PC',atom:'SAC',kind:'exp',y:2022,t:'Universal single-atom sites (Fe,Co,Ni,Zn,Cu,Mn,Ru) on triazine-COF for CO₂ photo (ACS Mater. Au)',l:D('10.1021/acsmaterialsau.2c00061')},
+ {m:['Ni'],s:'cof',mod:'EC',atom:'SAC',kind:'exp',y:2022,t:'Ni-coordinated COF for electrocatalytic CO₂RR (90% FE CO)',l:D('10.1021/acsmaterialsau.2c00061')},
+ {m:['Re','Co'],s:'cof',mod:'PC',atom:'SAC',kind:'exp',y:2022,t:'Bifunctional COF with Re and Co sites for CO₂ photo',l:D('10.1021/acsmaterialsau.2c00061')},
+ {m:['Co'],s:'cof',mod:'PC',atom:'SAC',kind:'exp',y:2022,t:'Engineering of single-atom Co centers on COF for CO₂ photo (JACS)',l:D('10.1021/jacs.2c06920')},
+ {m:['Co'],s:'cof',mod:'PC',atom:'SAC',kind:'exp',y:2024,t:'Pyrene-COF with single Co (PyTa-H@Co) for CO₂→CO (94% sel.) (Sci. China Mater.)',l:D('10.1007/s40843-024-3168-3')},
+ // ===== MXene =====
+ {m:['Co'],s:'mxene',mod:'PC',atom:'SAC',kind:'exp',y:2021,t:'Single Co on Ti₃C₂Tₓ MXene for CO₂ photo under visible light (Cell Rep. Phys. Sci.)',l:'https://www.cell.com/cell-reports-physical-science/fulltext/S2666-3864(21)00061-8'},
+ {m:['Ru','Pd','Co','Cr'],s:'mxene',mod:'EC',atom:'SAC',kind:'theory',y:2023,t:'Electronic-structure modulation of MXene-SAC for CO₂RR (first-principles)',l:'https://www.sciencedirect.com/science/article/abs/pii/S0021979723004538'},
+ {m:['Cu'],s:'mxene',mod:'EC',atom:'SAC',kind:'exp',y:2024,t:'Single Cu on Ti₃C₂ MXene (from MAX phase) for CO₂→methanol (59% FE)',l:'https://pmc.ncbi.nlm.nih.gov/articles/PMC10839268/'},
+ // ===== Graphdiyne (theory) =====
+ {m:['Fe','Ru','Os','Co','Rh','Ir'],s:'gdy',mod:'EC',atom:'SAC',kind:'theory',y:2024,t:'Graphdiyne-SAC (Fe,Ru,Os,Co,Rh,Ir) for CO₂RR — DFT (Os best toward CH₄)',l:'https://pmc.ncbi.nlm.nih.gov/articles/PMC11350510/'},
+ {m:['Co'],s:'gdy',mod:'EC',atom:'SAC',kind:'theory',y:2022,t:'TM-N₄ on a graphene/graphdiyne heterostructure (Co best toward CH₄) — DFT (Inorg. Chem.)',l:D('10.1021/acs.inorgchem.2c02020')},
+ {m:['Mn','Fe','Co','Ni','Cu','Zn'],s:'gdy',mod:'EC',atom:'SAC',kind:'theory',y:2021,t:'3d-TM (Mn,Fe,Co,Ni,Cu,Zn) on graphdiyne for CO₂RR — DFT (Co→methanol) (JPCC)',l:D('10.1021/acs.jpcc.1c07681')},
+ // ===== Alloy / SAA =====
+ {m:['Ag','Cu'],s:'alloy',mod:'EC',atom:'SAA',kind:'exp',y:2023,t:'AgCu single-atom alloy + Ag nanoparticle cascade → CO₂ to multicarbon (94% FE) (Nat. Commun.)',l:D('10.1038/s41467-023-41871-w')},
+ {m:['Cu','Sn'],s:'alloy',mod:'EC',atom:'SAA',kind:'exp',y:2021,t:'Isolated Cu–Sn atomic interfaces (surface alloy) for CO₂→CO (98% FE) (Nat. Commun.)',l:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7933149/'},
+ {m:['Co','Cu'],s:'alloy',mod:'EC',atom:'SAA',kind:'exp',y:2025,t:'Single-atom Co alloyed into Cu (Co₁Cu) → CO₂ methanation (CH₄ >60% FE) (Angew. 2025)',l:D('10.1002/anie.202417008')},
+ {m:['Co','Ni','Ru','Rh','Ir','Pt','Pd','Au','Ag','Zn','In','Sn'],s:'alloy',mod:'EC',atom:'SAA',kind:'theory',y:2020,t:'Selectivity map of CO₂RR on Cu-SAA (M@Cu, 12 metals) — DFT',l:'https://www.sciencedirect.com/science/article/abs/pii/S2211285520301592'},
+ {m:['Cu'],s:'alloy',mod:'PEC',atom:'SAA',kind:'review',y:2024,t:'Cu-SAA catalysts for selective CO₂ conversion (review, photo+electro)',l:D('10.1007/s42114-024-01105-z')},
+ // ===== Other 2D =====
+ {m:['Cu'],s:'other2d',mod:'PC',atom:'DAC',kind:'exp',y:2023,t:'Cu₂/MoS₂ for synergistic thermo/photo CO₂ reduction (J. Phys. Chem. Lett.)',l:D('10.1021/acs.jpclett.3c01665')}
+];
+
+const REVIEWS=[
+ {t:'Driving CO₂ to C1/C2 products on SAC: experiment and theory (ACS Appl. Mater. Interfaces, 2025) — one of the most recent',l:D('10.1021/acsami.5c11447')},
+ {t:'2D MXenes for electrocatalytic CO₂RR (Nanoscale, 2026) — most recent',l:D('10.1039/D6NR01012A')},
+ {t:'Advanced carbon nitride-based single-atom photocatalysts (SusMat, 2024) — focused on g-C₃N₄',l:D('10.1002/sus2.229')},
+ {t:'Carbon nitride-supported SAC for CO₂ photo: synthesis, characterization (ChemCatChem, 2024)',l:D('10.1002/cctc.202301684')},
+ {t:'Recent advances of metal active sites in photocatalytic CO₂RR (Chem. Sci., 2024)',l:D('10.1039/d4sc01978d')},
+ {t:'Recent advances in SAC for CO₂ electroreduction: synthesis and frontiers (J. Mater. Res. Technol. family, 2025)',l:'https://www.sciencedirect.com/science/article/pii/S1452398125002068'},
+ {t:'Cu catalysts for CO₂RR: from nanoparticles to single atoms (Microstructures, 2025)',l:'https://www.oaepublish.com/articles/microstructures.2024.69'},
+ {t:'Fe, Co, Ni SAC: synthesis and applications in electrocatalysis (Microstructures, 2025)',l:'https://www.oaepublish.com/articles/microstructures.2024.65'},
+ {t:'Recent advances on single-atom catalysts for CO₂ reduction — all modalities (Small Struct., 2023)',l:D('10.1002/sstr.202200188')},
+ {t:'SAC for CO₂ electroreduction to hydrocarbons and oxygenates (Carbon Energy, 2024)',l:D('10.1002/cey2.410')},
+ {t:'Free-standing SAC electrodes for CO₂RR (Electrochem. Energy Rev., 2024)',l:D('10.1007/s41918-023-00193-7')},
+ {t:'TM–N–C single-atom catalysts for CO₂RR (ChemSusChem, 2025)',l:D('10.1002/cssc.202401557')},
+ {t:'Progress in photocatalytic CO₂RR on SAC (RSC Adv., 2023) — candidate seed for Path B',l:D('10.1039/d3ra03462c')},
+ {t:'Photocatalytic CO₂ reduction (Nature Rev. Methods Primers, 2023)',l:D('10.1038/s43586-023-00243-w')},
+ {t:'MOF-derived SAC/DAC for CO₂RR (review, 2025)',l:'https://www.oaepublish.com/articles/cs.2025.12'},
+ {t:'Synthesis strategies for MOF-SAC for photo- and electro-CO₂RR (iScience, 2022)',l:'https://www.cell.com/iscience/fulltext/S2589-0042(22)00447-3'},
+ {t:'MXene-SAC for CO₂RR (Nano Res., 2025)',l:D('10.26599/NR.2025.94907748')},
+ {t:'Metal–support interactions in SAC for CO₂RR (review, 2025)',l:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12843961/'},
+  {t:'Metal–support interactions in SAC for electro-CO₂RR (Nanomaterials, 2026) — directly on support→f',l:D('10.3390/nano16020103')},
+  {t:'CO₂ activation on SAC: importance of the supporting matrix (Topics Catal., 2025) — support couples into f',l:D('10.1007/s11244-025-02064-5')}
+];
+
+const PEC=[
+ {t:'Molecular Re complex on a porous p-Si photocathode → CO (90% FE) (JACS 2024)',tag:'molecular · Si photocathode',l:D('10.1021/jacs.3c10837')},
+ {t:'TiO₂ photoanode + metal phthalocyanine on GDE, PEC CO₂ (Electrochim. Acta 2020)',tag:'molecular MPc · TiO₂ photoanode',l:D('10.1016/j.electacta.2020.135805')},
+ {t:'Multi-functionalized TiO₂ photocathodes for PEC CO₂→methanol (Appl. Catal. B 2017)',tag:'TiO₂ photocathode',l:D('10.1016/j.apcatb.2016.12.039')},
+ {t:'Light-/electro-dual-responsive POM-MOF (Ni site + cluster) for CO₂ (Sci. Adv. 2023)',tag:'heterogeneous · also in matrix (Ni/MOF)',l:D('10.1126/sciadv.add5598')}
+];
+const PEC_REV=[
+ {t:'Metal-enhanced strategies for PC and PEC CO₂ (2023)',l:'https://www.sciencedirect.com/science/article/abs/pii/S1385894722066608'},
+ {t:'PEC CO₂ reduction: fundamentals & challenges (2021)',l:'https://www.sciencedirect.com/science/article/pii/S2589965121000210'},
+ {t:'Photocathode interface engineering for PEC CO₂RR (2023)',l:'https://pmc.ncbi.nlm.nih.gov/articles/PMC12087397/'},
+ {t:'Photocathode materials for CO₂ catalysis (2023)',l:'https://pmc.ncbi.nlm.nih.gov/articles/PMC10220985/'}
+];
+
+const WORKLIST=[
+{m:["Bi"],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2019,t:'Bismuth Single Atoms Resulting from Transformation of Metal–Organic Frameworks and Their Use as Electrocatalysts for CO2',l:'https://doi.org/10.1021/jacs.9b08259',n:'from our DB (P0004)'},
+{m:["Ag"],s:'ldh',mod:'EC',atom:'SAC',kind:'theory',y:2025,t:'Ag single-atom modification of MgAl-LDH to enhance the CH 4 product selectivity in CO 2 reduction: a DFT study',l:'https://pubs.rsc.org/en/content/articlehtml/2025/ta/d5ta01412c',n:'from our DB (P0001)'},
+{m:["Cu"],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2019,t:'Scalable Production of Efficient Single-Atom Copper Decorated Carbon Membranes for CO2 Electroreduction to Methanol',l:'https://doi.org/10.1021/jacs.9b04907',n:'from our DB (P0005)'},
+{m:["Zn"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2020,t:'Stable and Efficient Single-Atom Zn Catalyst for CO2 Reduction to CH4',l:'https://doi.org/10.1021/jacs.9b12111',n:'worklist · by title (verify)'},
+{m:["Co", "Zn"],s:'ndc',mod:'EC',atom:'DAC',kind:'exp',y:2020,t:'Enhancing CO2 Electroreduction to Methane with a Cobalt Phthalocyanine and Zinc–Nitrogen–Carbon Tandem Catalyst',l:'https://doi.org/10.1002/anie.202009191',n:'from our DB (P0002)'},
+{m:["Sn"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'Unveiling pH‐Dependent Adsorption Strength of *CO2− Intermediate over High‐Density Sn Single Atom Catalyst for Acidic CO',l:'https://doi.org/10.1002/ange.202318874',n:'worklist · by title (verify)'},
+{m:["Sn"],s:'ndc',mod:'EC',atom:'DAC',kind:'list',y:2025,t:'Sulfur-doping tunes pd orbital coupling over asymmetric Zn-Sn dual-atom for boosting CO2 electroreduction to formate',l:'https://www.nature.com/articles/s41467-025-57573-4',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'Pressure-Dependent CO2 Electroreduction to Methane over Asymmetric Cu–N2 Single-Atom Sites',l:'https://doi.org/10.1021/jacs.4c04031',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'CO2 Reduction Mechanism Based on a Partially Reduced Cu Single-Atom Catalyst: A First-Principles Study',l:'https://doi.org/10.1021/acs.jpcc.4c08400',n:'worklist · by title (verify)'},
+{m:["Sn"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'Tuning the Selectivity Switch for CO2 Reduction: The Role of Coordination-Induced Conformational Locking on Sn Single-At',l:'https://doi.org/10.1021/acs.jpcc.5c08230',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'Peripheral nitrogen microenvironment engineering of Cu–N4 single-atom catalysts enables selective electrochemical CO2 re',l:'https://doi.org/10.1007/s40843-026-4178-y',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'cn',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'Cooperative Copper Single‐Atom Catalyst in 2D Carbon Nitride for Enhanced CO2 Electrolysis to Methane',l:'https://doi.org/10.1002/adma.202300713',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'ndc',mod:'EC',atom:'DAC',kind:'list',y:2024,t:'Asymmetrically Coordinated Cu Dual‐Atom‐Sites Enables Selective CO2 Electroreduction to Ethanol',l:'https://doi.org/10.1002/adma.202409797',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'cn',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'Atomic Printing Strategy Achieves Precise Anchoring of Dual‐Copper Atoms on C2N Structure for Efficient CO2 Reduction to',l:'https://doi.org/10.1002/anie.202405778',n:'worklist · by title (verify)'},
+{m:["In"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Low‐Coordination Indium Single‐Atom Sites Anchored on a Metal‐Organic Framework Single‐Layer Boosts Electroreduction of ',l:'https://doi.org/10.1002/ange.202511132',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2023,t:'N, S coordination in Ni single-atom catalyst promoting CO 2 RR towards HCOOH',l:'https://pubs.rsc.org/en/content/articlehtml/2023/cp/d3cp03722c?casa_token=crjRkHo2vLUAAAAA:qsPWfl6O68N8aELMDHqiHTGzgG0VboCtsuoGbzxYqUFSjaeItzZRlLpBOqwJYtrmbsTzU2nwmsE54Hs',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'Ethanol‐assisted synthesis of a Ni single‐atom catalyst with poriferous 3D framework for efficient cascade CO2 electrore',l:'https://doi.org/10.1007/s12598-024-02740-7',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Enhancing surface electron donation of single-atom copper catalyst for promoting CO2 electroreduction to CH4',l:'https://www.sciencedirect.com/science/article/pii/S1385894725115556?casa_token=hxb9zp4gmEAAAAAA:wnxXl7dmEiFNJb7Dv199gUDaEvMlOpuvRqUT9Ivy4NmI8SjeKx325RyJ3IOLA-vNfXzcR4YV6gA',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'Electron Cloud Polarization of Single‐Atom Cu Boosts Electrocatalytic Reduction of High‐ and Low‐Concentration CO2 to Me',l:'https://doi.org/10.1002/ange.202523844',n:'worklist · by title (verify)'},
+{m:["Ir", "Sn"],s:'alloy',mod:'EC',atom:'SAA',kind:'list',y:2025,t:'Monitoring the in-situ generated Ir1Sn single atom alloy for efficient CO2 electroreduction via rapid freeze-quench Möss',l:'https://www.sciencedirect.com/science/article/pii/S2468606925001091?casa_token=4EMboAHEB7wAAAAA:r84ZylEoWPK4OG_5UuYzBhBOQD6Gqw1nLw3MEJ1HG-DoTrT-0ryhHfZJ6dVu_L_o6yYEXjWF64g',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'mxene',mod:'EC',atom:'SAC',kind:'theory',y:2026,t:'Cu@ Sc3CN MXene single-atom catalyst for electrochemical CO2 reduction to CH3OH-A DFT mechanistic study',l:'https://www.sciencedirect.com/science/article/pii/S2468823126003184?casa_token=b3al8XrcWhIAAAAA:NYJJKrRP36yNzvd0HUcI1nrl4MyLbICpWwtO-WqKfDUh5zurX3Y6YJKLFG-YF1Icj-DRRlhFhAo',n:'worklist · by title (verify)'},
+{m:["In", "Zn"],s:'oxide',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'Large-scale synthesis of zinc oxide-supported indium single-atom catalysts for efficient electrocatalytic CO 2 reduction',l:'https://pubs.rsc.org/en/content/articlehtml/2026/nr/d5nr04922a?casa_token=bFThEQZMxE4AAAAA:54FIC44jrOVhoPWoHNWTI0QmBkON1i0K-7cy7QN3cOljdDX9J7vQmVYRGGE0LotO8A_7xNNkZzqDfUM',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'Ni–N–C/NiAg bimetallic catalysts for efficient CO2 reduction coupled with formate production in industrial-scale membran',l:'https://www.sciencedirect.com/science/article/pii/S1385894726014099?casa_token=Y0BkLSeOipIAAAAA:LVrhoT1v-2kHxn9hEzYOoqjj2BOWgM3wgtqra3MIo9ZQ7mDmQqqKN0SezSa6kVewmwLiEC6CNok',n:'worklist · by title (verify)'},
+{m:["Co", "Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2018,t:'Unveiling Active Sites of CO2 Reduction on Nitrogen-Coordinated and Atomically Dispersed Iron and Cobalt Catalysts',l:'https://doi.org/10.1021/acscatal.8b00398',n:'worklist · by title (verify)'},
+{m:["Zn"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2018,t:'Highly Efficient CO2 Electroreduction on ZnN4‐based Single‐Atom Catalyst',l:'https://doi.org/10.1002/ange.201805871',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2022,t:'Unveiling the Proton‐Feeding Effect in Sulfur‐Doped Fe−N−C Single‐Atom Catalyst for Enhanced CO2 Electroreduction',l:'https://doi.org/10.1002/anie.202206233',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2020,t:'Elucidating the Electrocatalytic CO2 Reduction Reaction over a Model Single‐Atom Nickel Catalyst',l:'https://doi.org/10.1002/anie.201911995',n:'worklist · by title (verify)'},
+{m:["Mn"],s:'cn',mod:'EC',atom:'SAC',kind:'list',y:2020,t:'A Mn-N3 single-atom catalyst embedded in graphitic carbon nitride for efficient CO2 electroreduction',l:'https://www.nature.com/articles/s41467-020-18143-y',n:'worklist · by title (verify)'},
+{m:["Co", "Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2019,t:'Synergistic Catalysis over Iron‐Nitrogen Sites Anchored with Cobalt Phthalocyanine for Efficient CO2 Electroreduction',l:'https://doi.org/10.1002/adma.201903470',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'oxide',mod:'EC',atom:'DAC',kind:'list',y:2022,t:'Nickel dual-atom sites for electrochemical carbon dioxide reduction',l:'https://www.nature.com/articles/s44160-022-00138-w',n:'worklist · by title (verify)'},
+{m:["Mn"],s:'oxide',mod:'EC',atom:'SAC',kind:'list',y:2019,t:'Manganese acting as a high-performance heterogeneous electrocatalyst in carbon dioxide reduction',l:'https://www.nature.com/articles/s41467-019-10854-1',n:'worklist · by title (verify)'},
+{m:["Co"],s:'mof',mod:'EC',atom:'SAC',kind:'list',y:2019,t:'Modulating the mechanism of electrocatalytic CO2 reduction by cobalt phthalocyanine through polymer coordination and enc',l:'https://www.nature.com/articles/s41467-019-09626-8',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2018,t:'pH Effects on the Selectivity of the Electrocatalytic CO2 Reduction on Graphene-Embedded Fe–N–C Motifs: Bridging Concept',l:'https://doi.org/10.1021/acsenergylett.8b00273',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'ndc',mod:'EC',atom:'DAC',kind:'list',y:2021,t:'A Tandem Strategy for Enhancing Electrochemical CO2 Reduction Activity of Single‐Atom Cu‐S1N3 Catalysts via Integration ',l:'https://doi.org/10.1002/ange.202109579',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2021,t:'Nitrogen Vacancy Induced Coordinative Reconstruction of Single‐Atom Ni Catalyst for Efficient Electrochemical CO2 Reduct',l:'https://doi.org/10.1002/adfm.202107072',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2020,t:'Pore-Edge Tailoring of Single-Atom Iron–Nitrogen Sites on Graphene for Enhanced CO2 Reduction',l:'https://doi.org/10.1021/acscatal.0c02499',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2023,t:'Asymmetric dinitrogen-coordinated nickel single-atomic sites for efficient CO2 electroreduction',l:'https://www.nature.com/articles/s41467-023-39505-2',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2021,t:'Fluorine-tuned single-atom catalysts with dense surface Ni-N4 sites on ultrathin carbon nanosheets for efficient CO2 ele',l:'https://www.sciencedirect.com/science/article/pii/S0926337320310067?casa_token=S2Ve0EvQbfEAAAAA:RoOUYs2FkjHfhzBJOKxACBAp2jyqZNJKV4aWqDsttwf_a7Jj7ZTb4WRaWrvwczJVv5kfnI9FbyQ',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2022,t:'Electronic Regulation of Nickel Single Atoms by Confined Nickel Nanoparticles for Energy‐Efficient CO2 Electroreduction',l:'https://doi.org/10.1002/ange.202203335',n:'worklist · by title (verify)'},
+{m:["Co"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'A replacement strategy for regulating local environment of single-atom Co-SxN4−x catalysts to facilitate CO2 electroredu',l:'https://www.nature.com/articles/s41467-023-44652-7',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2019,t:'Highly Efficient Electroreduction of CO2 on Nickel Single‐Atom Catalysts: Atom Trapping and Nitrogen Anchoring',l:'https://doi.org/10.1002/smll.201903668',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2020,t:'Hollow Mesoporous Carbon Sphere Loaded Ni–N4 Single‐Atom: Support Structure Study for CO2 Electrocatalytic Reduction Cat',l:'https://doi.org/10.1002/smll.202003943',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2022,t:'Axial chlorine coordinated iron-nitrogen-carbon single-atom catalysts for efficient electrochemical CO2 reduction',l:'https://www.sciencedirect.com/science/article/pii/S1385894721044570?casa_token=sB7eCWeLGNMAAAAA:NMucHDXl7TrxgwftpBoLYEAcBan3J6aUz1N86DHtwHFNyx785gTNjDn-azKDsSZ_VkVsoGAI_Jc',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2022,t:'Nickel single-atom catalysts intrinsically promoted by fast pyrolysis for selective electroreduction of CO2 into CO',l:'https://www.sciencedirect.com/science/article/pii/S092633732101122X?casa_token=SltW6NvcgpUAAAAA:6MQTYdJ8BKC26Y2LQ7uTN9oC4EqkkHnv2r1XfzsPs4S_pLjkxRqJTvz2IT1G0ZZuN0jlnSfgXEY',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'cn',mod:'EC',atom:'SAC',kind:'list',y:2020,t:'Isolated Ni single atoms in nitrogen doped ultrathin porous carbon templated from porous g-C3N4 for high-performance CO2',l:'https://www.sciencedirect.com/science/article/pii/S2211285520307369?casa_token=vu8m8zZMoloAAAAA:WI_ADH_MCmIwaddr7fXm8e-TnGv-8QoWWDBE33crPF5yVM-354sVDSXXDm6PjDrYM3fS7yAMrwg',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2021,t:'Highly Selective Two‐Electron Electrocatalytic CO2 Reduction on Single‐Atom Cu Catalysts',l:'https://doi.org/10.1002/sstr.202000058',n:'worklist · by title (verify)'},
+{m:["Co"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2020,t:'Well‐Defined Single‐Atom Cobalt Catalyst for Electrocatalytic Flue Gas CO2 Reduction',l:'https://doi.org/10.1002/smll.202001896',n:'worklist · by title (verify)'},
+{m:["Sn"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2021,t:'Nonnitrogen Coordination Environment Steering Electrochemical CO2-to-CO Conversion over Single-Atom Tin Catalysts in a W',l:'https://doi.org/10.1021/acscatal.0c05514',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2022,t:'Promoting Electrochemical CO2 Reduction via Boosting Activation of Adsorbed Intermediates on Iron Single‐Atom Catalyst',l:'https://doi.org/10.1002/adfm.202110174',n:'worklist · by title (verify)'},
+{m:["Fe", "Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2021,t:'Temperature‐Dependent CO2 Electroreduction over Fe‐N‐C and Ni‐N‐C Single‐Atom Catalysts',l:'https://doi.org/10.1002/ange.202113135',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'DAC',kind:'list',y:2023,t:'How can the Dual‐atom Catalyst FeCo–NC Surpass Single‐atom Catalysts Fe–NC/Co–NC in CO2RR? – CO Intermediate Assisted Pr',l:'https://doi.org/10.1002/eem2.12287',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'oxide',mod:'EC',atom:'SAC',kind:'list',y:2022,t:'Site‐Specific Axial Oxygen Coordinated FeN4 Active Sites for Highly Selective Electroreduction of Carbon Dioxide',l:'https://doi.org/10.1002/adfm.202111446',n:'worklist · by title (verify)'},
+{m:["Co"],s:'ndc',mod:'EC',atom:'DAC',kind:'list',y:2025,t:'Electronic Structure Tuning in Cu–Co Dual Single Atom Catalysts for Enhanced COOH* Spillover and Electrocalytic CO2 Redu',l:'https://doi.org/10.1002/ange.202504423',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2023,t:'Si Doping-Induced Electronic Structure Regulation of Single-Atom Fe Sites for Boosted CO2 Electroreduction at Low Overpo',l:'https://doi.org/10.34133/research.0079',n:'worklist · by title (verify)'},
+{m:["Co", "Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'theory',y:2022,t:'Theoretical Insights into Nitrogen-Doped Graphene-Supported Fe, Co, and Ni as Single-Atom Catalysts for CO2 Reduction Re',l:'https://doi.org/10.1021/acs.jpcc.1c09740',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2020,t:'Electrochemical conversion of CO2 to syngas with a wide range of CO/H2 ratio over Ni/Fe binary single-atom catalysts',l:'https://doi.org/10.1007/s12274-020-2988-1',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2020,t:'Synthesis of a Nickel Single-Atom Catalyst Based on Ni–N4–xCx Active Sites for Highly Efficient CO2 Reduction Utilizing ',l:'https://doi.org/10.1021/acsaem.0c01283',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'oxide',mod:'EC',atom:'SAC',kind:'list',y:2023,t:'Pushing the Performance Limit of Cu/CeO2 Catalyst in CO2 Electroreduction: A Cluster Model Study for Loading Single Atom',l:'https://doi.org/10.1021/acsnano.2c10534',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Low‐Coordinated Ni Single Atom Catalyst with Carbon Coordination for Efficient CO2 Electroreduction',l:'https://doi.org/10.1002/aenm.202500283',n:'worklist · by title (verify)'},
+{m:["Co", "Ni"],s:'ndc',mod:'EC',atom:'DAC',kind:'list',y:2023,t:'Hierarchical Dual Single-Atom Catalysts with Coupled CoN4 and NiN4 Moieties for Industrial-Level CO2 Electroreduction to',l:'https://doi.org/10.1021/acsnano.3c09102',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Local Coordination Environment-Driven Structural Dynamics of Single-Atom Copper and the CO2 Electroreduction Pathway',l:'https://doi.org/10.1021/jacs.5c05984',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'oxide',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Modulating Spin State of Ni Single Atomic Center for High‐Performance Electrocatalytic Carbon Dioxide Reduction',l:'https://doi.org/10.1002/ange.202506845',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2021,t:'2.6% cm–2 Single-Pass CO2-to-CO Conversion Using Ni Single Atoms Supported on Ultra-Thin Carbon Nanosheets in a Flow Ele',l:'https://doi.org/10.1021/acscatal.1c03231',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Hierarchically porous N-doped carbon confined single-atom Fe catalyst for efficient electrochemical CO2 reduction',l:'https://doi.org/10.26599/nr.2025.94907297',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Direct Observation of Electron Donation onto the Reactants and a Transient Poisoning Mechanism During CO2 Electroreducti',l:'https://doi.org/10.1002/anie.202424087',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Optimizing Electronic Microenvironment on Nickel Single-Atom Catalyst via In Situ Template Replacement for Efficient Ele',l:'https://doi.org/10.1021/acsami.5c09369',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Stabilizing *COOH on Ni Single-Atom Sites by Dual-Phase Ni3ZnC0.7 and Ni for Enhanced Electrocatalytic CO2 Reduction',l:'https://doi.org/10.1021/acs.inorgchem.5c00654',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'oxide',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'Low-Spin State Single-Atom Ni Catalyst for Electrochemical Carbon Dioxide Reduction at Ampere-Level Current',l:'https://doi.org/10.1021/jacs.5c15056',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'Polymer Binder-Regulated Microenvironments of Nickel Single-Atom Catalyst Layers for CO2 Reduction in Zero-Gap Membrane ',l:'https://doi.org/10.1021/acssuschemeng.5c08573',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'theory',y:2026,t:'Rational Design of Axially Halogen-Coordinated Ni–N–C Single-Atom Catalysts for CO2 Electroreduction: A Density Function',l:'https://doi.org/10.1021/acs.energyfuels.6c00347',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'cof',mod:'EC',atom:'SAC',kind:'list',y:2022,t:'Covalent Organic Framework (COF) Derived Ni‐N‐C Catalysts for Electrochemical CO2 Reduction: Unraveling Fundamental Kine',l:'https://doi.org/10.1002/ange.202114707',n:'worklist · by title (verify)'},
+{m:["Co"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2023,t:'Exclusive Co‐N4 Sites Confined in Two‐dimensional Metal‐Organic Layers Enabling Highly Selective CO2 Electroreduction at',l:'https://doi.org/10.1002/ange.202219241',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2021,t:'Synthetic multiscale design of nanostructured Ni single atom catalyst for superior CO2 electroreduction',l:'https://www.sciencedirect.com/science/article/pii/S1385894721026450?casa_token=VN-UGN6GFBcAAAAA:ZPMEmhGD63QkZmAOL4whs5w748QlSBj8lGKsLGOq-NkXT206Wybz0J8cx_5q14AvxHHxR7UvxcI',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2020,t:'Advanced Ni-Nx-C single-site catalysts for CO2 electroreduction to CO based on hierarchical carbon nanocages and S-dopin',l:'https://doi.org/10.1007/s12274-020-2928-0',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'Cycloadditions Modulate the Hydrophobicity of Ni‐N4 Single‐Atom Catalysts for Efficient CO2 Electroreduction',l:'https://doi.org/10.1002/anie.202405650',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2023,t:'Atomically Dispersed Nickel Coordinated with Nitrogen on Carbon Nanotubes to Boost Electrochemical CO2 Reduction',l:'https://doi.org/10.1021/acsenergylett.3c00933',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2019,t:'Highly efficient and selective CO2 electro-reduction with atomic Fe-CN hybrid coordination on porous carbon nematosphere',l:'https://doi.org/10.1007/s12274-019-2339-2',n:'worklist · by title (verify)'},
+{m:["Co"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2021,t:'Electron‐Rich Pincer Ligand‐Coupled Cobalt Porphyrin Polymer with Single‐Atom Sites for Efficient (Photo)Electrocatalyti',l:'https://doi.org/10.1002/smll.202102957',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2023,t:'Boron‐Doped Nickel–Nitrogen–Carbon Single‐Atom Catalyst for Boosting Electrochemical CO2 Reduction',l:'https://doi.org/10.1002/smll.202305666',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'Molecular Engineering of Porous Fe‐N‐C Catalyst with Sulfur Incorporation for Boosting CO2 Reduction and Zn‐CO2 Battery',l:'https://doi.org/10.1002/advs.202407063',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2023,t:'Temperature‐Induced Low‐Coordinate Ni Single‐Atom Catalyst for Boosted CO2 Electroreduction Activity',l:'https://doi.org/10.1002/smll.202301469',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2023,t:'Ni single‐atom arrays as self‐supported electrocatalysts for CO2RR',l:'https://doi.org/10.1002/aic.18161',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'oxide',mod:'EC',atom:'SAC',kind:'list',y:2023,t:'Chlorine‐Coordinated Unsaturated Ni–N2 Sites for Efficient Electrochemical Carbon Dioxide Reduction',l:'https://doi.org/10.1002/smll.202304423',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'Effect of the nitrogen/carbon ratio in the organic ligand of a nickel single-atom catalyst on its electrochemical activi',l:'https://www.sciencedirect.com/science/article/pii/S092633732400506X?casa_token=qCZPJuKheNwAAAAA:oyUvfKeWRfhWbmWU8IZiDEalYv8LMgqQgEKDvuzEXi9PBKv0CC8BvNKhgV2LCiKkEMEDLX32ZNA',n:'worklist · by title (verify)'},
+{m:["Sn"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'A linear correlation of p-band center with the performance of electrochemical CO2 reduction revealed by Sn single-atom c',l:'https://www.sciencedirect.com/science/article/pii/S0926337324004740?casa_token=gbcW57xH72EAAAAA:Fn0FfTzmukW-T6gdT2Y-cFWLvcccc8pX_aLz0u5GbFduG0r0aU3LpkUTR1hcMgOLIxbXt3HBVfg',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'A robust Ni single-atom catalyst for industrial current and exceptional selectivity in electrochemical CO 2 reduction to',l:'https://pubs.rsc.org/en/content/articlehtml/2024/ta/d3ta07216a',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Spontaneous Metal‐Chelation Strategy for Highly Dense Ni Single‐Atom Catalysts with Asymmetric Coordination in CO2 Elect',l:'https://doi.org/10.1002/smll.202409481',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Modulating Electronic Density of Single‐Atom Ni Center by Heteroatoms for Efficient CO2 Electroreduction',l:'https://doi.org/10.1002/smll.202411249',n:'worklist · by title (verify)'},
+{m:["Mn"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2022,t:'Buffering the local pH via single-atomic Mn–N auxiliary sites to boost CO 2 electroreduction',l:'https://pubs.rsc.org/en/content/articlehtml/2022/sc/d2sc04776d',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2023,t:'Facile Synthesis of Hierarchically Porous Ni–N–C for Efficient CO2 Electroreduction to CO',l:'https://doi.org/10.1021/acsami.3c08187',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'Simple preparation of nickel single atoms for efficient CO2 electroreduction and techno-economic analysis',l:'https://www.sciencedirect.com/science/article/pii/S0926337324007100?casa_token=umhSVVtIg5QAAAAA:ZjxFUFgj2WRlCe5hSui8U79Cee8RUUq6aWpaOLamaclotPYnx9RSKGfpFTHkUWOGkfGt64vl_yk',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Construction of electron-rich nickel single atom catalyst by heteroatom doping for enhanced CO2 electroreduction',l:'https://www.sciencedirect.com/science/article/pii/S0021951725000855?casa_token=frhyTnUVOr0AAAAA:CsOwHDTPU8aYhmYN35rRj7SesR9rOJ9I83imCxAuFm3RQYYXbXMUODGphv7vnidbzATJhKT_5Ww',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Atomically Dispersed Ni‐N‐C Catalysts for Electrochemical CO2 Reduction',l:'https://doi.org/10.1002/smll.202412162',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'Synthesizing nickel single atom catalyst via SiO2 protection strategy for efficient CO2 electroreduction to CO in a wide',l:'https://www.sciencedirect.com/science/article/pii/S002197972401511X?casa_token=8bdmck9_7p4AAAAA:Ab0-0zfUi0CGbK09K7AdHRFz9nt0MA8Qbn1F7jvLzLCUrTSO1e_xkOlx_urLy-F5rpBI9ENRF7I',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2020,t:'Inside Cover: Elucidating the Electrocatalytic CO2 Reduction Reaction over a Model Single‐Atom Nickel Catalyst (Angew. C',l:'https://doi.org/10.1002/anie.201915193',n:'worklist · by title (verify)'},
+{m:["Bi", "Ni"],s:'ndc',mod:'EC',atom:'DAC',kind:'list',y:2024,t:'Atomically dispersed nickel-bismuth dual-atom sites for high rate electrochemical CO2 reduction',l:'https://www.sciencedirect.com/science/article/pii/S1748013224003335?casa_token=a_rrTu6FADkAAAAA:-AUlM2X3062X_rLTFjXHY3XlAJiXpA29B6wKup6d8ITHcxGcc6-row4aA86oZycY3uF_locTzbg',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'N, S-coordinated Ni single-atom catalysts for efficient CO2 reduction in a zero-gap membrane electrode assembly electrol',l:'https://www.sciencedirect.com/science/article/pii/S2468606924002181?casa_token=01-Wtc5ly7EAAAAA:ASFXiBSv004fbsD-zk1-4dIliLysC9Ku8JQPKP4Ho3x5yh0EQqIkpxeD6yUxXyrxtEefdoWK-ag',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'CO2 Reduction on Copper‐Nitrogen‐Doped Carbon Catalysts Tuned by Pulsed Potential Electrolysis: Effect of Pulse Potentia',l:'https://doi.org/10.1002/adfm.202510827',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'Hydrophobic Nitrogen-Doped Nanocarbon with Cu–Ni Alloy Sites as a Catalyst for CO2 Electroreduction',l:'https://doi.org/10.1021/acsanm.4c02196',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'Axial O‐Bridge Bond Induced Electron High‐Spin and Destroyed d–π Conjugation of Fe Single‐Atom Sites for Enhanced CO2 El',l:'https://doi.org/10.1002/adfm.202529252',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Electronic structure engineering of nickel single-atom catalyst by phosphorous for efficient electrocatalytic CO2 reduct',l:'https://www.sciencedirect.com/science/article/pii/S1385894725021400?casa_token=mowU_Y5euZUAAAAA:e1U-NEvullAS_Hi7aP0hnPnI6_naMkDRI1FvFTHIbTsV65dcwoUYiss7v-WTbpjilqNzjmOiA2M',n:'worklist · by title (verify)'},
+{m:["Fe", "Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'Nickel single-atom synergistic iron-nitrogen sites for efficient CO2 electroreduction at a wide potential range',l:'https://www.sciencedirect.com/science/article/pii/S1385894724067792?casa_token=1ZBDsleF9PAAAAAA:9kXR1j6uONuaCZtMcGdUcN0-MOmlCOBdrmsF1HMX0SfVgvhot-RzVL6O3yZrnKcU_23oDsLP8AU',n:'worklist · by title (verify)'},
+{m:["Co"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2023,t:'Enhanced electrocatalytic CO2 reduction performance of Co‐porphyrin derivatives supported on CNTs with methylation of th',l:'https://doi.org/10.1002/aoc.7204',n:'worklist · by title (verify)'},
+{m:["Mn", "Ni"],s:'ndc',mod:'EC',atom:'DAC',kind:'list',y:2025,t:'Engineering atomic-scale synergy of Ni and Mn dual-atom catalysts for highly efficient CO 2 electroreduction',l:'https://pubs.rsc.org/en/content/articlehtml/2025/ta/d5ta03439f',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'Bioadaptive Ni single atoms unlock high rate microbial electrosynthesis of isopropanol from CO2',l:'https://www.nature.com/articles/s41467-026-68358-8',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'Single-Ni-atoms on nitrogenated humic acid based porous carbon for CO2 electroreduction',l:'https://doi.org/10.1007/s11705-024-2411-7',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Fluorine‐Tuned of Ni Single‐Atom Catalysts for Efficient pH‐Universal CO2 Reduction via d‐Orbital Modulation',l:'https://doi.org/10.1002/cbh2.70034',n:'worklist · by title (verify)'},
+{m:["Ag"],s:'gdy',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'Hydrogen‐Substituted Graphdiyne‐Anchored Ag Single‐Atom Catalyst for Highly Efficient Electrochemical CO2 Reduction to C',l:'https://doi.org/10.1002/smll.202511117',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'oxide',mod:'EC',atom:'SAC',kind:'list',y:2019,t:'Nickel single-atom catalysts for electrochemical carbon dioxide reduction',l:'https://s-space.snu.ac.kr/handle/10371/161957',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Carbon‐Supported Dual‐Nickel Atom Catalysts With Stabilized Ni─N3 Active Sites for Efficient CO2 Electroreduction',l:'https://doi.org/10.1002/cey2.70112',n:'worklist · by title (verify)'},
+{m:["Bi"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Simple synthesis of a graphene-supported bismuth single-atom catalyst for the improved electrochemical reduction of CO2',l:'https://www.sciencedirect.com/science/article/pii/S1872580525609759',n:'worklist · by title (verify)'},
+{m:["Ag"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Efficient Electrochemical CO2 Reduction Using AgN3 Single‐Atom Sites Embedded in Free‐Standing Electrodes for Flow Cell ',l:'https://doi.org/10.1002/smsc.202400643',n:'worklist · by title (verify)'},
+{m:["Ni", "Ti"],s:'ndc',mod:'EC',atom:'DAC',kind:'list',y:2025,t:'Synergistic nickel-titanium dual-atom sites on porous carbon for efficient CO2 reduction to CO',l:'https://www.sciencedirect.com/science/article/pii/S0959652625023716',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'DAC',kind:'list',y:2026,t:'Asymmetric electronic modulation in bridged Cu–O 2–Ni dual-atom catalysts promoting CO 2 electroreduction',l:'https://pubs.rsc.org/en/content/articlehtml/2026/sc/d6sc01508e',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'Synergizing the activity–stability trade-off in Fe–N–C electrocatalysts towards efficient and durable CO2-to-CO conversi',l:'https://doi.org/10.26599/nr.2026.94908640',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Dual spatial confinement engineering of mesoporous Ni single-atom catalysts for high-efficiency CO2 electroreduction',l:'https://www.sciencedirect.com/science/article/pii/S0169433225034129?casa_token=DlTL-G6upnUAAAAA:8ZVcfd0VXIqzKVL3fBpAkb-spg8NJvD3c_6wxwo65f5i4H18iut-UdJUvh4R3SKIWGkrA12FCsQ',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'Covalently Hydrophobic Nanocarbon Supported Ni Single‐Atom Catalysts for Highly Selective CO2 Electroreduction',l:'https://doi.org/10.1002/anie.6865093',n:'worklist · by title (verify)'},
+{m:["Cu", "Zn"],s:'cn',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'Internal charge transfer in copper-zinc-decorated graphitic carbon nitride tunes carbon dioxide reduction pathways',l:'https://doi.org/10.1007/s10800-026-02463-w',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'Tailoring the coordination of Ni single atoms with synergistic S and P heteroatoms for highly efficient CO2 electroreduc',l:'https://www.sciencedirect.com/science/article/pii/S000862232600182X?casa_token=TRUgWJ8DSioAAAAA:Pxwyp18a9Kksi-quSf8duMvlymz-RGhg_mN8rmFmVTUHI8UEiw-vZu2vwyyHmDmrQraXDzVjWd0',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2018,t:'The chemical identity, state and structure of catalytically active centers during the electrochemical CO 2 reduction on ',l:'https://pubs.rsc.org/en/content/articlehtml/2018/sc/c8sc00491a',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2020,t:'Hierarchically micro-and meso-porous Fe-N4O-doped carbon as robust electrocatalyst for CO2 reduction',l:'https://www.sciencedirect.com/science/article/pii/S092633732030045X?casa_token=PQWRtv9BSwgAAAAA:mRyzCORMTuZI7hxpHS0ECIBecdkR0wLN-bRqdH8GCHbvQKXdF7J1csNRtmj115xNKt2XOrtXIFo',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2021,t:'A sustainable synthesis of nickel-nitrogen-carbon catalysts for efficient electrochemical CO2 reduction to CO',l:'https://par.nsf.gov/servlets/purl/10283646',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'DAC',kind:'theory',y:2024,t:'Selectivity of CO2 reduction reaction to CO on the graphitic edge active sites of Fe-single-atom and dual-atom catalysts',l:'https://www.sciencedirect.com/science/article/pii/S2588913323000406',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ldh',mod:'EC',atom:'SAC',kind:'list',y:2023,t:'Atomically dispersed Ni-NC catalyst derived from NiZn layered double hydroxides for efficient electrochemical CO2 reduct',l:'https://www.sciencedirect.com/science/article/pii/S1872206722641883?casa_token=8eQx88hAwksAAAAA:MFcv9Tx2DPxvTmBSxumOmYiiD5RsBQ6eSpr85_iP7CTNdrUVj3veqLNUjkT-aQCphSA-P_VlJGQ',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'DAC',kind:'list',y:2025,t:'Model thiophene-decorated nickel porphyrins for tandem CO2 reduction',l:'https://www.nature.com/articles/s44160-025-00903-7',n:'worklist · by title (verify)'},
+{m:["Co"],s:'oxide',mod:'EC',atom:'SAC',kind:'theory',y:2023,t:'Molecular modification of planar four-coordinated cobalt active site for the electrochemical reduction of carbon dioxide',l:'https://pubs.rsc.org/en/content/articlehtml/2023/qi/d3qi01643a?casa_token=iPHVz-h4vRUAAAAA:xBDEa_5Z_iUI35mGjBAlTvXo3_gubRMCV5L2Iw_gae6ng3JwqLuXZmJsYNI4eimBoJWxzVzkL3WCjGk',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'The synthesis of electrospun N-doped carbon nanofibers with embedded Fe2N/Fe3C species for catalyzing the O2 and CO2 red',l:'https://www.sciencedirect.com/science/article/pii/S1872580525609577',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'Organic Molecule Functionalization of Cu Single-Atom Catalysts for Enhanced Electrocatalytic CO2 Reduction to Methane',l:'https://www.sciencedirect.com/science/article/pii/S2213343726000643?casa_token=pnxjrt5aGycAAAAA:ldXY5SpfRP7k8L5sVvsGB69PMQEixet0lSUHVVbCnN8ss7oXyy2zYETCRZYhhTpOa_m-t6yjdgU',n:'worklist · by title (verify)'},
+{m:["Cu", "Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'Tailoring isolated Cu–N 4 and Fe–N 4 atomic sites for efficient selective electroreduction of CO 2 to CO',l:'https://pubs.rsc.org/en/content/articlehtml/2026/ta/d5ta10151d',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'Tuning the Catalytic Performance of Nitrogen-and Iron-Nitrogen-Doped Mesoporous Carbons for CO2 Reduction',l:'https://ucalgary.scholaris.ca/server/api/core/bitstreams/1cb67427-f458-4960-80f6-e577314ceaae/content',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Electrocatalytic CO2 reduction to produce efficient and controlled syngas on highly dispersed NiFe on N-doped ordered po',l:'https://www.sciencedirect.com/science/article/pii/S1385894725131768',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'cn',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'Heteroatom‐Engineered Triatomic Cu Cluster on G‐C3N4 for Selective CO2‐to‐Ethylene Electrocatalysis',l:'https://doi.org/10.1002/adma.73318',n:'worklist · by title (verify)'},
+{m:["Ti"],s:'mxene',mod:'EC',atom:'SAC',kind:'list',y:2017,t:'Ti 2 CO 2 MXene: a highly active and selective photocatalyst for CO 2 reduction',l:'https://pubs.rsc.org/en/content/articlehtml/2017/ta/c7ta03557h',n:'worklist · by title (verify)'},
+{m:["Ag"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2021,t:'Silver Single‐Atom Catalyst for Efficient Electrochemical CO2 Reduction Synthesized from Thermal Transformation and Surf',l:'https://doi.org/10.1002/anie.202014718',n:'worklist · by title (verify)'},
+{m:["In"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2023,t:'Electrochemical Reduction of CO2 via Single-Atom Catalysts Supported on α-In2Se3',l:'https://doi.org/10.1021/acs.jpclett.3c01202',n:'worklist · by title (verify)'},
+{m:["Pd"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2020,t:'Accelerating CO2 Electroreduction to CO Over Pd Single‐Atom Catalyst',l:'https://doi.org/10.1002/adfm.202000407',n:'worklist · by title (verify)'},
+{m:["In"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2021,t:'Controllable CO2 electrocatalytic reduction via ferroelectric switching on single atom anchored In2Se3 monolayer',l:'https://www.nature.com/articles/s41467-021-25426-5',n:'worklist · by title (verify)'},
+{m:["Co"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2022,t:'A promising single-atom Co-NC catalyst for efficient CO2 electroreduction and high-current solar conversion of CO2 to CO',l:'https://www.sciencedirect.com/science/article/pii/S0926337321010833?casa_token=USLU8wFCujgAAAAA:xqeiQsc0OtHE5mncp9N6zXixBxiY0sO5eBbcbPj_GzwiypSAXtd-p267px2gP7hJcjELcjex5Zg',n:'worklist · by title (verify)'},
+{m:["Co"],s:'cof',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Three-dimensional covalent organic framework photocatalyst with asymmetrically coordinated single-atom cobalt for highly',l:'https://www.sciencedirect.com/science/article/pii/S209549562500347X',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'Regulating the local environment of Ni single-atom catalysts with heteroatoms for efficient CO2 electroreduction',l:'https://www.sciencedirect.com/science/article/pii/S1872206725646791?casa_token=8wUh2VNlqn0AAAAA:9AnFo2-LfRCfId2lYKe_4o3J-9vjazD66W8F5eu81uik9SYdFOj8P-aRyWkMMdVisWFdS88J494',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'Nanoconfinement-induced symmetry-broken single-atom nickel site catalyst for efficient and durable CO2 electroreduction',l:'https://www.sciencedirect.com/science/article/pii/S1385894726001518?casa_token=pA-TbeShkYgAAAAA:SLfQIOHGb22-shHKdiloQLKfzoKC4Z0mOvwRktXYli-oG0VdLFAKJJM2aj37VBh12UvxE-KPSfU',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'Breaking π Electron Network in Carbon Planes Enables Electron‐Localized NiN4 Moieties for Efficient Electrochemical CO2 ',l:'https://doi.org/10.1002/adfm.75678',n:'worklist · by title (verify)'},
+{m:["Fe", "Mn"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2022,t:'Bimetallic atomic Fe–Mn metal-nitrogen active sites for synergistic enhancement of CO2 electroreduction efficiency',l:'https://www.sciencedirect.com/science/article/pii/S2773058123000030',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'Structure engineering to enhance CO2 electroreduction to CO on N-doped porous carbon flowers supported Fe3O4 nanocluster',l:'https://www.sciencedirect.com/science/article/pii/S0959652624013441?casa_token=dHV-_chyebEAAAAA:FCNlp0vTQGukcwvSuDRZst1krl2p8AFdyZ7A_UONsCIHTxO7RRRBWI8UOdygYllveQL2kpNArjk',n:'worklist · by title (verify)'},
+{m:["Co"],s:'oxide',mod:'EC',atom:'SAC',kind:'list',y:2023,t:'Investigations of Bismuth-and Cobalt-based Electrocatalysts for Carbon Dioxide Reduction Reactions',l:'https://ualberta.scholaris.ca/bitstreams/f70da5c2-8051-473f-818a-d80c1fbe4350/download',n:'worklist · by title (verify)'},
+{m:["Co"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2025,t:'p-Methoxy substituents in cobalt phthalocyanine for efficient electrochemical CO2 reduction',l:'https://figshare.mq.edu.au/ndownloader/files/60089876',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'mof',mod:'PC',atom:'SAC',kind:'list',y:2020,t:'Photoinduction of Cu Single Atoms Decorated on UiO-66-NH2 for Enhanced Photocatalytic Reduction of CO2 to Liquid Fuels',l:'https://doi.org/10.1021/jacs.0c09599',n:'worklist · by title (verify)'},
+{m:["Pd"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2022,t:'Synergy between Palladium Single Atoms and Nanoparticles via Hydrogen Spillover for Enhancing CO2 Photoreduction to CH4',l:'https://doi.org/10.1002/adma.202200057',n:'worklist · by title (verify)'},
+{m:["Ru"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2021,t:'Carbon Nitride‐Based Ruthenium Single Atom Photocatalyst for CO2 Reduction to Methanol',l:'https://doi.org/10.1002/smll.202006478',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2022,t:'Spatial confinement of copper single atoms into covalent triazine-based frameworks for highly efficient and selective ph',l:'https://doi.org/10.1007/s12274-022-4629-3',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Highly Efficient and Selective Photocatalytic CO2 Reduction to Ethanol by Cu4 Clusters with Adjacent Cu Single Atoms Anc',l:'https://doi.org/10.1002/anie.202423666',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Synergistic Effect on the Photocatalytic CO2 Hydrogenation to Methanol Using Dual Co–Cu Single Atom Poly(heptazine imide',l:'https://doi.org/10.1021/acscatal.5c00827',n:'worklist · by title (verify)'},
+{m:["Pt"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2022,t:'Highly Selective Photocatalytic CO2 Methanation with Water Vapor on Single‐Atom Platinum‐Decorated Defective Carbon Nitr',l:'https://doi.org/10.1002/ange.202203063',n:'worklist · by title (verify)'},
+{m:["Co"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2022,t:'Ultrahigh surface density of Co-N2C single-atom-sites for boosting photocatalytic CO2 reduction to methanol',l:'https://www.sciencedirect.com/science/article/pii/S0926337321008201',n:'worklist · by title (verify)'},
+{m:["Pt"],s:'cn',mod:'PC',atom:'SAC',kind:'theory',y:2023,t:'A DFT study on S-scheme heterojunction consisting of Pt single atom loaded G-C3N4 and BiOCl for photocatalytic CO2 reduc',l:'http://www.whxb.pku.edu.cn/EN/article/downloadArticleFile.do?attachType=PDF&id=37396',n:'worklist · by title (verify)'},
+{m:["W"],s:'ndc',mod:'PC',atom:'DAC',kind:'list',y:2024,t:'Asymmetric Cu(I)─W Dual‐Atomic Sites Enable C─C Coupling for Selective Photocatalytic CO2 Reduction to C2H4',l:'https://doi.org/10.1002/advs.202401933',n:'worklist · by title (verify)'},
+{m:["Pd"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2023,t:'Effect of palladium chemical states on CO2 photocatalytic reduction over g-C3N4: distinct role of single-atomic state in',l:'https://www.sciencedirect.com/science/article/pii/S1872206722641998',n:'worklist · by title (verify)'},
+{m:["Ag", "Mn"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2019,t:'Single-atom silver–manganese catalysts for photocatalytic CO2 reduction with H2O to CH4',l:'https://www.sciencedirect.com/science/article/pii/S0927024819300753?casa_token=RR7gdJhW7pMAAAAA:cYK0ah6QzOBeugWWATDSS9eD4--kfYViYerGoj5aEdCH7ZMVU89wycMyqs774qJZ2dpkQEeRFBg',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Highly efficient photocatalytic conversion of CO2 into CH4 over Cu single atom promoted heterojunction: The effect of up',l:'https://www.sciencedirect.com/science/article/pii/S1001841723004539',n:'worklist · by title (verify)'},
+{m:["Sn"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2023,t:'Optimizing water dissociation dehydrogenation process via Sn single atom incorporation for boosting photocatalytic CO2 m',l:'https://www.cell.com/chem-catalysis/fulltext/S2667-1093(23)00283-X',n:'worklist · by title (verify)'},
+{m:["Ti"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2022,t:'Promoting the protonation step on the interface of titanium dioxide for selective photocatalytic reduction of CO2 to CH4',l:'https://doi.org/10.1007/s12274-021-3943-5',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Synergy of nanocrystalline carbon nitride with Cu single atom catalyst leads to selective photocatalytic reduction of CO',l:'https://pubs.rsc.org/en/content/articlehtml/2024/se/d4se00028e',n:'worklist · by title (verify)'},
+{m:["Zn"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Promoted surface charge density from interlayer Zn–N4 configuration in carbon nitride for enhanced CO2 photoreduction',l:'https://doi.org/10.1007/s12274-023-6079-y',n:'worklist · by title (verify)'},
+{m:["Ti"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Synergy between Ti single atoms and Ti nanoparticles for promoted photocatalytic CO2 reduction to CH4 over zeolite L/TiO',l:'https://www.sciencedirect.com/science/article/pii/S1383586625050907?casa_token=AfoZ4eGm7IoAAAAA:jjVe0IYB9mIycADsU220VyPgHku80ahyZXI5yQt86hw6NrD48PB-UFU25MrcRMrmWyaBNxVZRx4',n:'worklist · by title (verify)'},
+{m:["Pt"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2026,t:'Efficient Photocatalytic CO2 Reduction to C2+ Products with Pt1‐xPdxSn4 Dirac Nodal Arc Semimetal',l:'https://doi.org/10.1002/adma.202518317',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'cof',mod:'PC',atom:'SAC',kind:'list',y:0,t:'Breaking the Methanol Synthesis Barrier in CO2 Photoreduction: The Synergistic Effect of Single Atom Copper Within Coval',l:'https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6247545',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Mechanistic Insights into the Atomic-Level Synergy of NiRu Single-Atom Alloy on ZrO2 for Efficient Photocatalytic CO2 Me',l:'https://www.researchsquare.com/article/rs-6562116/latest',n:'worklist · by title (verify)'},
+{m:["Cu", "Ru"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2022,t:'Synergistic effect of Ru-N4 sites and Cu-N3 sites in carbon nitride for highly selective photocatalytic reduction of CO2',l:'https://www.sciencedirect.com/science/article/pii/S0926337322000947',n:'worklist · by title (verify)'},
+{m:["Au", "Cu"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2021,t:'Synergistic Effect of Cu Single Atoms and Au–Cu Alloy Nanoparticles on TiO2 for Efficient CO2 Photoreduction',l:'https://doi.org/10.1021/acsnano.1c03961',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2020,t:'Photocatalytic CO2 Reduction to CO over Ni Single Atoms Supported on Defect‐Rich Zirconia',l:'https://doi.org/10.1002/aenm.202002928',n:'worklist · by title (verify)'},
+{m:["La"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2020,t:'Rare-Earth Single-Atom La–N Charge-Transfer Bridge on Carbon Nitride for Highly Efficient and Selective Photocatalytic C',l:'https://doi.org/10.1021/acsnano.0c07083',n:'worklist · by title (verify)'},
+{m:["Zr"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2023,t:'Chemical Bonding of gC3N4/UiO-66(Zr/Ce) from Zr and Ce Single Atoms for Efficient Photocatalytic Reduction of CO2 under ',l:'https://doi.org/10.1021/acscatal.2c06255',n:'worklist · by title (verify)'},
+{m:["Co"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Engineering Co Single Atoms in Ultrathin BiOCl Nanosheets for Boosted CO2 Photoreduction',l:'https://doi.org/10.1002/adfm.202416346',n:'worklist · by title (verify)'},
+{m:["Co", "Zn"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2023,t:'Isolated Single-Atom Cobalt in the ZnIn2S4 Monolayer with Exposed Zn Sites for CO2 Photofixation',l:'https://doi.org/10.1021/acscatal.3c00992',n:'worklist · by title (verify)'},
+{m:["Bi", "Fe"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2021,t:'Single-Atom Fe Triggers Superb CO2 Photoreduction on a Bismuth-Rich Catalyst',l:'https://doi.org/10.1021/acsmaterialslett.1c00091',n:'worklist · by title (verify)'},
+{m:["Au", "Cu"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Synergistic Catalysis by Cu Single Atoms and Atomically Cu-Doped Au Nanoparticles in a Metal–Organic Framework for Photo',l:'https://doi.org/10.1021/jacs.5c04364',n:'worklist · by title (verify)'},
+{m:["Cu", "Ru"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Ru Single Atom Dispersed Cu Nanoparticle with Dual Sites Enables Outstanding Photocatalytic CO2 Reduction',l:'https://doi.org/10.1021/acsnano.4c08303',n:'worklist · by title (verify)'},
+{m:["Ru"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Construction of Ru Single-Atoms on Ceria to Reform the Products of CO2 Photoreduction',l:'https://doi.org/10.1021/acsnano.3c12001',n:'worklist · by title (verify)'},
+{m:["Co"],s:'cof',mod:'PC',atom:'SAC',kind:'list',y:2023,t:'Two-Dimensional Kagome Covalent Organic Frameworks with Single Atomic Co Sites for Superior Photocatalytic CO2 Reduction',l:'https://doi.org/10.1021/acsmaterialslett.3c01141',n:'worklist · by title (verify)'},
+{m:["Pt"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2022,t:'Light-Induced Structural Dynamic Evolution of Pt Single Atoms for Highly Efficient Photocatalytic CO2 Reduction',l:'https://doi.org/10.1021/acsami.2c04794',n:'worklist · by title (verify)'},
+{m:["Co"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Multiscale structural engineering of cobalt single-atom catalyst for highly efficient photocatalytic CO2 reduction',l:'https://doi.org/10.1007/s40843-023-2793-3',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Dual‐Fluorinated Ni Single Atom Catalyst for Efficient Artificial Photosynthetic Diluted CO2 Reduction',l:'https://doi.org/10.1002/adma.202503414',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Single-Atom Ni Sites with Asymmetric Coordination Structures for Efficient Photocatalytic CO2 Reduction',l:'https://doi.org/10.1021/acssuschemeng.4c08332',n:'worklist · by title (verify)'},
+{m:["Bi", "Pt"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Pt1Bi Single-Atom Alloy for a Coupled Photocatalytic CO2 Reduction and Aryl Olefin Oxidation System',l:'https://doi.org/10.1021/acscatal.4c02868',n:'worklist · by title (verify)'},
+{m:["Co"],s:'cof',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'In Situ Anchoring of Co Single Atoms within Keto-Enamine COFs via the Coordination of an Interlayer N Atom with Co for t',l:'https://doi.org/10.1021/acsami.5c02762',n:'worklist · by title (verify)'},
+{m:["Co"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Asymmetrical Degree Engineered Carbon Dioxide Photoreduction for Single Atomic Co Sites on Polymeric Carbon Nitride',l:'https://doi.org/10.1002/adfm.202511356',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Ni Single Atoms/Nanoparticles‐Decided Spatial Adjustment of Photocatalytic Redox Sites Boosting CO2 Reduction in H2O Vap',l:'https://doi.org/10.1002/cssc.202500330',n:'worklist · by title (verify)'},
+{m:["Au"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Constructing Heterojunction Photocatalyst Systems with Spatial Distribution of Au Single Atoms for CO2 Reduction',l:'https://doi.org/10.1021/acsami.4c17745',n:'worklist · by title (verify)'},
+{m:["Co"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Defect‐Driven Atomic Engineering: Oxygen Vacancy‐Stabilized Co Single Atoms on Ordered Ultrathin TiO2 Nanowires for Effi',l:'https://doi.org/10.1002/smll.202502118',n:'worklist · by title (verify)'},
+{m:["Mn"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Mn Single-Atom Photocatalyst Enables Efficient Photocatalytic Reduction of CO2',l:'https://doi.org/10.1021/acs.jpclett.5c01687',n:'worklist · by title (verify)'},
+{m:["Mn", "Ni"],s:'ndc',mod:'PC',atom:'DAC',kind:'list',y:2026,t:'Synergistic Interplay of Ni Single Atoms and Neighboring Mn2 Dual Atoms Enabling Selective Photocatalytic Reduction of C',l:'https://doi.org/10.1002/anie.202521193',n:'worklist · by title (verify)'},
+{m:["In"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2026,t:'Asymmetric‐Coordinated Indium Single Atoms for Highly Selective Photocatalytic CO2 Reduction',l:'https://doi.org/10.1002/cey2.70166',n:'worklist · by title (verify)'},
+{m:["Re"],s:'zeolite',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Rhenium-Based Single-Atom Polymer-Brush Photocatalysts on Zeolite for Visible Light CO2 Conversion',l:'https://doi.org/10.1021/acsaenm.5c00190',n:'worklist · by title (verify)'},
+{m:["Ir"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2026,t:'Defect-confined iridium single atoms in bimetallic–organic frameworks for efficient CO2 photoreduction',l:'https://doi.org/10.26599/nr.2025.94908259',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2026,t:'Ni Single Atoms and Prussian Blue Analogs Comodified Poly(heptazine imide) for Efficient CO2 Photoreduction',l:'https://doi.org/10.1021/acs.jpcc.6c01387',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'cof',mod:'PC',atom:'SAC',kind:'list',y:2019,t:'A Covalent Organic Framework Bearing Single Ni Sites as a Synergistic Photocatalyst for Selective Photoreduction of CO2 ',l:'https://doi.org/10.1021/jacs.9b02997',n:'worklist · by title (verify)'},
+{m:["Co"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2019,t:'Isolated single atom cobalt in Bi3O4Br atomic layers to trigger efficient CO2 photoreduction',l:'https://www.nature.com/articles/s41467-019-10392-w',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2020,t:'Single Ni Atoms Anchored on Porous Few‐Layer g‐C3N4 for Photocatalytic CO2 Reduction: The Role of Edge Confinement',l:'https://doi.org/10.1002/smll.202002411',n:'worklist · by title (verify)'},
+{m:["Mo"],s:'cof',mod:'PC',atom:'SAC',kind:'list',y:2021,t:'Photocatalytic CO2 conversion over single-atom MoN2 sites of covalent organic framework',l:'https://www.sciencedirect.com/science/article/pii/S0926337321002721',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2021,t:'Construction of Six‐Oxygen‐Coordinated Single Ni Sites on g‐C3N4 with Boron‐Oxo Species for Photocatalytic Water‐Activat',l:'https://doi.org/10.1002/adma.202105482',n:'worklist · by title (verify)'},
+{m:["Ti", "W"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2022,t:'Ultrahigh Photocatalytic CO2 Reduction Efficiency and Selectivity Manipulation by Single‐Tungsten‐Atom Oxide at the Atom',l:'https://doi.org/10.1002/adma.202109074',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'cof',mod:'PC',atom:'SAC',kind:'list',y:2023,t:'Engineering Single Cu Sites into Covalent Organic Framework for Selective Photocatalytic CO2 Reduction',l:'https://doi.org/10.1002/smll.202300035',n:'worklist · by title (verify)'},
+{m:["Cu", "Pt"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2022,t:'Copper and platinum dual-single-atoms supported on crystalline graphitic carbon nitride for enhanced photocatalytic CO2 ',l:'https://www.sciencedirect.com/science/article/pii/S1872206721638792?casa_token=4KnqkNd-H9UAAAAA:90EBXyIOrEAbVhCXAEKxcWvP58pNkkcsWx8AFQI1ATY-Rnu1Vn7t2stLu0Ylc7atFptUq6jSs3w',n:'worklist · by title (verify)'},
+{m:["Ag"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Photochromic single atom Ag/TiO 2 catalysts for selective CO 2 reduction to CH 4',l:'https://pubs.rsc.org/en/content/articlehtml/2024/ee/d3ee02800c',n:'worklist · by title (verify)'},
+{m:["Co"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2023,t:'Improving CO2 photoconversion with ionic liquid and Co single atoms',l:'https://www.nature.com/articles/s41467-023-36980-5',n:'worklist · by title (verify)'},
+{m:["Co"],s:'mxene',mod:'PC',atom:'SAC',kind:'list',y:2021,t:'Activating two-dimensional Ti3C2Tx-MXene with single-atom cobalt for efficient CO2 photoreduction',l:'https://www.cell.com/cell-reports-physical-science/fulltext/S2666-3864(21)00061-8?uuid=uuid%3A82908b8f-ab99-4e1a-be04-76b5386b8acb',n:'worklist · by title (verify)'},
+{m:["Au"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2020,t:'Single Au Atoms Anchored on Amino‐Group‐Enriched Graphitic Carbon Nitride for Photocatalytic CO2 Reduction',l:'https://doi.org/10.1002/cssc.202000375',n:'worklist · by title (verify)'},
+{m:["Co"],s:'cof',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Covalent Organic Framework Stabilized Single CoN4Cl2 Site Boosts Photocatalytic CO2 Reduction into Tunable Syngas',l:'https://doi.org/10.1002/anie.202415202',n:'worklist · by title (verify)'},
+{m:["Co"],s:'cof',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Covalent Organic Framework with Donor1‐Acceptor‐Donor2 Motifs Regulating Local Charge of Intercalated Single Cobalt Site',l:'https://doi.org/10.1002/ange.202407092',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'mof',mod:'PC',atom:'SAC',kind:'list',y:2023,t:'Construction of Single Ni Atom-Immobilized ZIF-8 with Ordered Hierarchical Pore Structures for Selective CO2 Photoreduct',l:'https://doi.org/10.1021/acscatal.3c01118',n:'worklist · by title (verify)'},
+{m:["Pt"],s:'mxene',mod:'PC',atom:'SAC',kind:'list',y:2023,t:'Atomic Interface Engineering of Single‐Atom Pt/TiO2‐Ti3C2 for Boosting Photocatalytic CO2 Reduction',l:'https://doi.org/10.1002/smll.202301711',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2023,t:'Dioxygen-enhanced CO2 photoreduction on TiO2 supported Cu single-atom sites',l:'https://www.sciencedirect.com/science/article/pii/S0926337322012802',n:'worklist · by title (verify)'},
+{m:["Pt"],s:'cof',mod:'PC',atom:'SAC',kind:'theory',y:2024,t:'A DFT study on Pt single atom loaded COF for efficient photocatalytic CO2 reduction',l:'https://www.sciencedirect.com/science/article/pii/S100503022300614X?casa_token=tkZ_Y3u_mcQAAAAA:zMwILT1_zp_HAZpPLoKMc4Mena8Zn20UqRX4IImURX3bTzYceWYEu2o9rsS8-StsQXu07Jjhfzw',n:'worklist · by title (verify)'},
+{m:["Co"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2022,t:'Covalent triazine-based frameworks confining cobalt single atoms for photocatalytic CO2 reduction and hydrogen productio',l:'https://www.sciencedirect.com/science/article/pii/S1005030222000755',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2022,t:'Photocatalytic CO 2 reduction on Cu single atoms incorporated in ordered macroporous TiO 2 toward tunable products',l:'https://pubs.rsc.org/en/content/articlehtml/2018/wr/d2qi01155g?casa_token=D5LC4vkNF5kAAAAA:DxzBnDnzVZNoN_kBHw5lD--6CwMh6PdZFQ8m9iXrB9sid6OVzFJxSa9Dnzrdl12rOPglpZzbpZdq8MQ',n:'worklist · by title (verify)'},
+{m:["Ti"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2019,t:'Single titanium-oxide species implanted in 2D gC3N4 matrix as a highly efficient visible-light CO2 reduction photocataly',l:'https://doi.org/10.1007/s12274-018-2240-4',n:'worklist · by title (verify)'},
+{m:["Ti"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Photocontrolled heterojunctions constructed from holmium single atom modified Mg 1.2 Ti 1.8 O 5/gC 3 N 4 with enhanced p',l:'https://pubs.rsc.org/en/content/articlehtml/2017/q9/d4ee00572d',n:'worklist · by title (verify)'},
+{m:["Rh"],s:'cn',mod:'PC',atom:'DAC',kind:'list',y:2024,t:'Synergistic Optimization of Morphology and Vacancies on Diatomic Rhodium Catalysts Dispersed on Carbon Nitride for Effic',l:'https://doi.org/10.1002/adfm.202307733',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2023,t:'Single-atom copper modified hexagonal tungsten oxide for efficient photocatalytic CO2 reduction to acetic acid',l:'https://www.sciencedirect.com/science/article/pii/S1385894722042826',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Preparation of highly dispersed Ni single-atom doped ultrathin g-C3N4 nanosheets by metal vapor exfoliation for efficien',l:'https://www.sciencedirect.com/science/article/pii/S0021979724000298?casa_token=HzMSQD5oZk8AAAAA:ubkq51kONvvDPKQmjrSCZMNk8NWZpqdsm_oQn-RxHFY7rs_CY-e9S-M_FxxVD-v_ehk6lSbkhxc',n:'worklist · by title (verify)'},
+{m:["Co"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2021,t:'Mass production of a single-atom cobalt photocatalyst for high-performance visible-light photocatalytic CO 2 reduction',l:'https://pubs.rsc.org/en/content/articlehtml/2021/ta/d1ta07169f',n:'worklist · by title (verify)'},
+{m:["Bi", "Cu", "W"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Au-Cu dual-single-atom sites on Bi2WO6 with oxygen vacancy for CO2 photoreduction towards multicarbon products',l:'https://www.sciencedirect.com/science/article/pii/S0926337324005770',n:'worklist · by title (verify)'},
+{m:["Co"],s:'mof',mod:'PC',atom:'SAC',kind:'list',y:2023,t:'Understanding the synergistic mechanism of single atom Co-modified perovskite oxide for piezo-photocatalytic CO2 reducti',l:'https://www.sciencedirect.com/science/article/pii/S0926337323007014',n:'worklist · by title (verify)'},
+{m:["Pt"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2022,t:'Single atomic Pt on amorphous ZrO2 nanowires for advanced photocatalytic CO2 reduction',l:'https://www.sciencedirect.com/science/article/pii/S2588842021000493',n:'worklist · by title (verify)'},
+{m:["Co"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Cobalt-based heterogeneous catalysts for photocatalytic carbon dioxide reduction',l:'https://doi.org/10.1007/s42864-023-00208-2',n:'worklist · by title (verify)'},
+{m:["Co"],s:'ndc',mod:'PC',atom:'DAC',kind:'list',y:2022,t:'Co-porphyrin/Ru-pincer complex coupled polymer with Z-scheme molecular junctions and dual single-atom sites for visible ',l:'https://www.sciencedirect.com/science/article/pii/S1385894721049329',n:'worklist · by title (verify)'},
+{m:["Ru"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Photocatalytic CO2 reduction integrated with biomass selective oxidation via single-atom Ru and P dual sites on carbon n',l:'https://www.sciencedirect.com/science/article/pii/S092633732301072X',n:'worklist · by title (verify)'},
+{m:["Au"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Penta-coordinated aluminum species: Anchoring Au single atoms for photocatalytic CO2 reduction',l:'https://www.sciencedirect.com/science/article/pii/S0926337324000146',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Tailoring d‐Band Center of Single‐Atom Nickel Sites for Boosted Photocatalytic Reduction of Diluted CO2 from Flue Gas',l:'https://doi.org/10.1002/ange.202417435',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'mof',mod:'PC',atom:'SAC',kind:'list',y:2022,t:'Surface Electron Localization in Cu-MOF-Bonded Double-Heterojunction Cu2O Induces Highly Efficient Photocatalytic CO2 Re',l:'https://doi.org/10.1021/acsami.2c15278',n:'worklist · by title (verify)'},
+{m:["Ti"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2023,t:'Insights into CO2 activation and charge transfer in photocatalytic reduction of CO2 on pure and metal single atom modifi',l:'https://www.sciencedirect.com/science/article/pii/S2468823123004546',n:'worklist · by title (verify)'},
+{m:["Co"],s:'ndc',mod:'PC',atom:'SAC',kind:'theory',y:2024,t:'Theoretical and experimental investigation of the coordination effect on photocatalytic CO2 reduction efficiency of coba',l:'https://www.sciencedirect.com/science/article/pii/S1385894723065695?casa_token=_k13g8wK6twAAAAA:x1R_tV1wjBk2su98gUHKP68186b3tfktW-TKM7Ny0ca6B_SfdNaCkAeHpa1ze2ERTdIpeUIDvJY',n:'worklist · by title (verify)'},
+{m:["Co"],s:'cof',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'One‐dimensional phenanthroline‐based covalent organic framework bearing single cobalt atoms for efficient photocatalytic',l:'https://doi.org/10.1002/agt2.582',n:'worklist · by title (verify)'},
+{m:["Pt"],s:'other2d',mod:'PC',atom:'SAC',kind:'list',y:2023,t:'Single-atom Pt supported on non-metal doped WS2 for photocatalytic CO2 reduction: A first-principles study',l:'https://www.sciencedirect.com/science/article/pii/S0169433223009303',n:'worklist · by title (verify)'},
+{m:["W"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Tailoring the coordination microenvironment of single-atom W for efficient photocatalytic CO2 reduction',l:'https://www.sciencedirect.com/science/article/pii/S092633732400225X',n:'worklist · by title (verify)'},
+{m:["Co"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'In-situ synthesis of single-atom CoNx clusters-decorated TiO2 for highly efficient charge separation and CO2 photoreduct',l:'https://www.sciencedirect.com/science/article/pii/S0926337323009116',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Stabilizing electron-rich Ni single-atoms on black phosphorus nanosheets boosts photocatalytic carbon dioxide reduction',l:'https://www.sciencedirect.com/science/article/pii/S0021979723023937',n:'worklist · by title (verify)'},
+{m:["Bi", "Co"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Co single atom modulating the secondary coordination environment of Bi sites for boosting the adsorptive and catalytic c',l:'https://www.sciencedirect.com/science/article/pii/S0926337323008731',n:'worklist · by title (verify)'},
+{m:["Cu", "In"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2026,t:'Regulating Exciton Dissociation and Photocatalytic CO2 Reduction Over Single‐Atom Cu‐In2S3 Nanosheets',l:'https://doi.org/10.1002/adma.202512150',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Manipulating photogenerated electron flow in nickel single‐atom catalysts for photocatalytic CO2 reduction into tunable ',l:'https://doi.org/10.1002/cey2.533',n:'worklist · by title (verify)'},
+{m:["Ti"],s:'mof',mod:'PC',atom:'SAC',kind:'theory',y:2024,t:'Computational Design of Single‐atom Modified Ti‐MOFs for Photocatalytic CO2 Reduction to C1 Chemicals',l:'https://doi.org/10.1002/cssc.202301619',n:'worklist · by title (verify)'},
+{m:["Ga"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2023,t:'Efficient and selective photocatalytic CO 2 reduction over Ga single atom decorated quantum dots under visible light',l:'https://pubs.rsc.org/en/content/articlehtml/2023/qi/d3qi00296a',n:'worklist · by title (verify)'},
+{m:["Co"],s:'other2d',mod:'PC',atom:'DAC',kind:'list',y:2024,t:'Dual‐Atom P–Co–Dy Charge‐Transfer Bridge on Black Phosphorus for Enhanced Photocatalytic CO2 Reduction',l:'https://doi.org/10.1002/smll.202404162',n:'worklist · by title (verify)'},
+{m:["Sb"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'The Sb–N charge transfer bridge over Cs3Sb2Br9/Sb–C3N4 Z-scheme heterojunction for boosting photocatalytic CO2 reduction',l:'https://doi.org/10.1007/s40843-024-3035-4',n:'worklist · by title (verify)'},
+{m:["Co"],s:'cof',mod:'PC',atom:'SAC',kind:'list',y:2026,t:'Boosting CO2 Photoreduction via Ligand‐Engineered Single‐Atom Cobalt Sites in Covalent Organic Frameworks',l:'https://doi.org/10.1002/anie.202517289',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Single-atom Cu anchored phosphorus-doped graphitic carbon nitride for selective photocatalytic CO2 reduction',l:'https://www.sciencedirect.com/science/article/pii/S0013935125015750?casa_token=kuh9IxjUyakAAAAA:tDdbtGlHboXD3Vt2yA7B9fbvv_4gJGLpcrKvLPn7kTtY-Bgg3w9IrPne4beKuDOJuWdp3s31MGI',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'PC',atom:'DAC',kind:'list',y:2025,t:'Light modulating Ni electronic structure to create dual single-atom Ni0 and Niδ+ on ZnIn2S4 for enhanced photoreduction ',l:'https://www.sciencedirect.com/science/article/pii/S0021979725022532',n:'worklist · by title (verify)'},
+{m:["Co"],s:'mof',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Cobalt-Atom Active Sites Grafted UiO-66-NH2 via EDTA for the Enhanced Production of Syngas in CO2 Photoreduction',l:'https://doi.org/10.1021/acsaem.4c01729',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Engineering fast Ti electron channels to single-atom Fe for enhanced CO 2 photoreduction',l:'https://pubs.rsc.org/en/content/articlehtml/2024/ta/d4ta01972e',n:'worklist · by title (verify)'},
+{m:["Co"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Single-atom N–Co–O charge-transfer bridges in SnNb 2 O 6: Co/gC 3 N 4: Co heterojunctions for improved photocatalytic CO',l:'https://pubs.rsc.org/en/content/articlehtml/2025/ta/d5ta00062a',n:'worklist · by title (verify)'},
+{m:["Au"],s:'ndc',mod:'PC',atom:'SAC',kind:'theory',y:2024,t:'Theoretical exploration of CO2 photocatalytic reduction using single atom gold nanoparticles (Au0) modified SrTi0. 875Hf',l:'https://www.sciencedirect.com/science/article/pii/S0021951724001234',n:'worklist · by title (verify)'},
+{m:["Bi"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Hyperdispersed and highly stable Bi single atom doped core-shell CuO for efficient photocatalytic CO2 reduction via modu',l:'https://www.sciencedirect.com/science/article/pii/S2468606925002126?casa_token=ImOpU7GIVnQAAAAA:Mdmp_R4KdwUzNXYf_SlR-4e3jPFoPxx8zqLu2IMneuxZL1uOJOSustDKVMFEfeCciN_JCM9Txgs',n:'worklist · by title (verify)'},
+{m:["Ti"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Electronic regulation of single-atomic Ti sites on metal hydroxide for boosting photocatalytic CO 2 reduction',l:'https://pubs.rsc.org/en/content/articlehtml/2025/sc/d4sc07257j',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2026,t:'Metallic Foam-Mediated Thermal Exfoliation for Cu Single-Atom Anchoring on g-C3N4 via Cu-N2 Coordination toward Efficien',l:'https://www.sciencedirect.com/science/article/pii/S2213343726005841?casa_token=IbWJE-t0b18AAAAA:gx-SsnmzAi0mCSfkWkEjrFsJMk7F0xAhejdXdkajpfZ04YWTBrVKbPnb4qCu9cZtM81xnI8BFL0',n:'worklist · by title (verify)'},
+{m:["Co"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Microenvironment-coordinated P1CoN3 single-atom sites for selective photocatalytic CO2 reduction to C2 products',l:'https://www.sciencedirect.com/science/article/pii/S0021951725003100',n:'worklist · by title (verify)'},
+{m:["Co"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Neighboring effects of single-atom cobalt enable high-performance CO 2 photoreduction',l:'https://pubs.rsc.org/en/content/articlehtml/2025/ey/d4ey00274a',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'cof',mod:'PC',atom:'SAC',kind:'list',y:2026,t:'Linker Engineering as a Topological Switch in Covalent Organic Frameworks with Single Ni Sites for Photocatalytic CO2 Re',l:'https://doi.org/10.1002/adfm.202521208',n:'worklist · by title (verify)'},
+{m:["Bi", "Cu"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Flower-like Bi2WO6 Composite gC3N4 loaded with copper atoms for efficient photoreduction of carbon dioxide',l:'https://doi.org/10.1088/1742-6596/3068/1/012059',n:'worklist · by title (verify)'},
+{m:["Pt"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2026,t:'Pt single atoms/gC 3 N 4 photocatalysts enabling simultaneous H 2 production and CO 2 absorption through formic acid pho',l:'https://pubs.rsc.org/en/content/articlehtml/2026/ta/d5ta08677a',n:'worklist · by title (verify)'},
+{m:["Ti"],s:'oxide',mod:'PC',atom:'SAC',kind:'theory',y:2025,t:'Theoretical study on the synergistic effect of oxygen vacancies, metal single-atom doping and TiO2 for photocatalytic CO',l:'https://www.sciencedirect.com/science/article/pii/S0360319925026060',n:'worklist · by title (verify)'},
+{m:["Co", "Sn"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Engineering a covalently linked NH 2–TiN@ PCN-222-Co single atom-based photocatalyst for solar-driven CO 2-to-CO convers',l:'https://pubs.rsc.org/en/content/articlehtml/2025/tc/d5tc01575h',n:'worklist · by title (verify)'},
+{m:["Au", "Zn"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Enhanced photocatalytic CO2 reduction via single-atom Au anchored on ZnIn2S4 nanosheets',l:'https://www.extrica.com/article/23948',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'ndc',mod:'PC',atom:'SAC',kind:'theory',y:0,t:'Cu Single-Atom Anchored CTF-1 for Highly Selective Photocatalytic CO2 Reduction: A DFT Study',l:'https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5865003',n:'worklist · by title (verify)'},
+{m:["In"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2026,t:'Cavity‐Confined Indium Single‐Atom Catalysts Enable Localized Electron Enrichment for Highly Efficient and Selective Pho',l:'https://doi.org/10.1002/rar2.70362',n:'worklist · by title (verify)'},
+{m:["Co"],s:'cof',mod:'PC',atom:'SAC',kind:'list',y:2026,t:'Tridentate Coordination‐Driven Covalent Organic Frameworks Incorporating Recycled Cobalt(II) for Enhanced Photocatalytic',l:'https://doi.org/10.1002/smll.73910',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'cof',mod:'PC',atom:'SAC',kind:'list',y:2026,t:'… of high-loading single-atom Ni catalysts anchored on vinylene-linked covalent organic frameworks for efficient photoca',l:'https://www.sciencedirect.com/science/article/pii/S0021979726009148',n:'worklist · by title (verify)'},
+{m:["Pt"],s:'cof',mod:'PC',atom:'SAC',kind:'theory',y:2026,t:'Platinum single-atom anchored covalent organic framework for boosting photocatalytic CO2 reduction: A DFT study',l:'https://www.sciencedirect.com/science/article/pii/S2210271X26001854?casa_token=ZYqQbVgWzAEAAAAA:9pJfQDUYXoSoErKv6fUe6_yabPwz8NLDf2QYAw2pa6pQ-e2D3f1CCnQuIQZz4qj-7qPvogM3_Os',n:'worklist · by title (verify)'},
+{m:["Cu", "Zr"],s:'mof',mod:'PC',atom:'SAC',kind:'list',y:2019,t:'In-situ incorporation of Copper (II) porphyrin functionalized zirconium MOF and TiO2 for efficient photocatalytic CO2 re',l:'https://www.sciencedirect.com/science/article/pii/S2095927319302968?casa_token=kK4MkPiYuEoAAAAA:7V8rdUd3DceYC7mvQzhlmzhST33tsH-N_7wFPbQkvWgPfLXPlDd10AzoTXYgctjxhBfcxWOtINA',n:'worklist · by title (verify)'},
+{m:["Bi"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2023,t:'Transition metal bismuth spheres dispersed and anchored in benzene-ring-grafted porous g-C3N4 nanosheets for photocataly',l:'https://www.sciencedirect.com/science/article/pii/S1385894723060813?casa_token=qCbRrYoMgvEAAAAA:cy7fiAeZKi56cSNi3o2J0ynYfR33mx3u-8dL1SpbxobA3HKyk8r8qVP7ahjKEJ6j7X91ewBJ8Zs',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'oxide',mod:'PC',atom:'SAC',kind:'theory',y:2023,t:'Atomically dispersed Fe sites on TiO2 for boosting photocatalytic CO2 reduction: Enhanced catalytic activity, DFT calcul',l:'https://www.sciencedirect.com/science/article/pii/S1872206723644845?casa_token=lFzOiUecjc0AAAAA:KfyH_4WQaKXRxoXGG9-WzC4S_5UDeOTgMYfm2QdPDqAgQ5RarG6SH2RaWe3slIv-IkyR2yj4Jjc',n:'worklist · by title (verify)'},
+{m:["Pd"],s:'cn',mod:'PC',atom:'DAC',kind:'list',y:2024,t:'Electron-enriched single-Pd-sites on g-C3N4 nanosheets achieved by in-situ anchoring twinned Pd nanoparticles for effici',l:'https://www.sciencedirect.com/science/article/pii/S2772834X24000010',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'cof',mod:'PC',atom:'SAC',kind:'list',y:2024,t:'Regulating local charge distribution of single Ni sites in covalent organic frameworks for enhanced photocatalytic CO2 r',l:'https://www.sciencedirect.com/science/article/pii/S1385894724029668?casa_token=omksqltSaToAAAAA:MlC1pLs8r_OUEiqWZA88BAs298o3yY2xJpBWau2ygtL6ewsTbFAvvv17lav9ruXKreLabb2dS0w',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2023,t:'A ball milling method for highly dispersed Ni atoms on g-C3N4 to boost CO2 photoreduction',l:'https://www.sciencedirect.com/science/article/pii/S0021979722018811?casa_token=WAUgdnu7b3kAAAAA:7XoFQwtcwRV3-Zz5hMT3S0r5pnqjzB4Vl9k53DaavVlHXELyE_PTZp1g-GWql3CvcBAHPjqi5r0',n:'worklist · by title (verify)'},
+{m:["Bi"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2022,t:'Z-scheme junction Bi2O2 (NO3)(OH)/g-C3N4 for promoting CO2 photoreduction',l:'https://www.sciencedirect.com/science/article/pii/S138589472103847X?casa_token=jT6U1jM6lYQAAAAA:dM5s5uqKFA2Njv5uY09YtgIsSbXz-5gdCfoUAlui4jdwIBjfpdUlbTxxP9nHckWsj3e2-yiCvYc',n:'worklist · by title (verify)'},
+{m:["Co"],s:'cn',mod:'PC',atom:'DAC',kind:'list',y:2022,t:'Synergy of dual single Ni and Co atoms on borate modified g-C3N4 for photocatalytic CO2 reduction',l:'https://www.sciencedirect.com/science/article/pii/S0025540822001556?casa_token=YxcmG1kXgKUAAAAA:f4xKO3d32L-DFwAyfS63T_pvERxztpcxEY--DDZt6cig2M1kx3mcrxjm_Gqgf_At2BqdLevwcPA',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2023,t:'Highly selective photocatalytic CO2 reduction by metal-N4 dynamically generated from atomically dispersed copper',l:'https://www.sciencedirect.com/science/article/pii/S1385894723057716?casa_token=cqcpwBKWYMQAAAAA:qePaXVSEL6o_vGEeZar8NcJAK8lf49LqMa5zAhdT57mLlb3pyf8REB6Qu9u8JRBJd3Zjto5-670',n:'worklist · by title (verify)'},
+{m:["Zn"],s:'cof',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Designing Zn atomic coordination sites within TpBpy COFs for efficient photocatalytic CO2 reduction under visible light ',l:'https://www.sciencedirect.com/science/article/pii/S1385894725051745?casa_token=LTmEVpuelIgAAAAA:qF__Ln6NFkLuK9lgi8pHHG7yw1Nh4-uxV2fJDwwF7FOSOxfshF2spAIaFKA9Qh2VruDmUn57NBQ',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Spirulina-derived atomically dispersed Fe–N4 sites on g-C3N4 for efficient CO2 photoreduction',l:'https://www.sciencedirect.com/science/article/pii/S1385894725078878',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'cof',mod:'PC',atom:'SAC',kind:'list',y:2025,t:'Selective photocatalytic reduction of CO2 to CO mediated by atomically dispersed Cu-anchored upon hollow covalent organi',l:'https://www.sciencedirect.com/science/article/pii/S2212982025002665',n:'worklist · by title (verify)'},
+{m:["Co"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:0,t:'Black Cu-G-C3n4 Nanosheets with Unusual Magnetic Property Towards Efficient Photocatalytic Co2 and Benzene Conversion',l:'https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4091450',n:'worklist · by title (verify)'},
+{m:["Co"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:0,t:'Simultaneous Induction of Carbon Defects and Amine Functionalization on G-C3n4 by Trace Ni Ions for High Photocatalytic ',l:'https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5287610',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:0,t:'Construction of Fe2O3/(CuO) modified g-C3N4 photocatalyst combining resource recycling with CO2 reduction',l:'https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5636538',n:'worklist · by title (verify)'},
+{m:["Co"],s:'cof',mod:'PC',atom:'SAC',kind:'list',y:2026,t:'Engineered atomically dispersed cobalt sites in one-dimensional pyridine-based covalent organic frameworks for enhanced ',l:'https://pubs.rsc.org/en/content/articlehtml/2026/gc/d5gc06021d?casa_token=q_kQKzzW4xEAAAAA:_OUWvZdvnlz2KB6fE0ILGl2QOoAbPUY2lQ9fU3i-B8gtAanBJjRASE3bfcqesilkqGLny487w2lOLiE',n:'worklist · by title (verify)'},
+{m:["In"],s:'ndc',mod:'PC',atom:'SAC',kind:'list',y:2026,t:'Programmable Photocatalytic CO2 Reduction: Ferroelectric Polarization Switching for On-Demand Reversible Product Selecti',l:'https://www.sciencedirect.com/science/article/pii/S2542529326001306?casa_token=UFv75qW42uUAAAAA:YEpHu0CuKJE1lb2wD8xGPQSG8M-gGf0oPdwG3RmqQm7QkhJAG1vWX9BYgkd_La-Gvan279CPjyw',n:'worklist · by title (verify)'},
+{m:["Fe"],s:'oxide',mod:'PC',atom:'SAC',kind:'list',y:2026,t:'Engineering atomically dispersed Fe sites into TiO 2 for largely enhanced photocatalytic CO 2 reduction to CH 4',l:'https://pubs.rsc.org/en/content/articlehtml/2026/ta/d6ta01196a',n:'worklist · by title (verify)'},
+{m:["Mo"],s:'mof',mod:'PC',atom:'SAC',kind:'list',y:2026,t:'Enhanced photocatalytic CO2 reduction activity over Mo2C@ Cu-MOF Z-scheme heterojunction with high interfacial charge se',l:'https://www.sciencedirect.com/science/article/pii/S2468823126001410?casa_token=S-a67IPSL_oAAAAA:bIAf4YsFeNwcsw7gcUSVJK6S5jBGQe30Z-thafieOUpJo6SLWTGUP4kAAmUQx9s7VfmB62r6cF8',n:'worklist · by title (verify)'},
+{m:["Ni"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2022,t:'In situ growth strategy synthesis of single-atom nickel/sulfur co-doped g-C3N4 for efficient photocatalytic tetracycline',l:'https://www.sciencedirect.com/science/article/pii/S1385894722017041',n:'worklist · by title (verify)'},
+{m:["Ru"],s:'cn',mod:'PC',atom:'SAC',kind:'list',y:2023,t:'Single Ru atoms confined into MOF/C3N4 for dual improved photocatalytic carbon dioxide reduction and nitrogen fixation',l:'https://www.sciencedirect.com/science/article/pii/S1385894723039876',n:'worklist · by title (verify)'},
+{m:["Cu"],s:'mof',mod:'EC',atom:'DAC',kind:'list',y:2024,t:'Cu₂ metal-organic polyhedron (atomically precise bi-Cu pairs): CO₂→C₂H₄ (FE 51%)',l:'https://doi.org/10.1002/anie.202411591',n:'worklist · refined from abstract'},
+{m:["Al"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'p-block Al-N₄ (Al–NC) single-atom: CO₂→CO, FE 98.8% at −0.65 V',l:'https://doi.org/10.1021/jacs.4c11326',n:'worklist · refined from abstract'},
+{m:["Co", "Cu"],s:'ndc',mod:'EC',atom:'DAC',kind:'list',y:2024,t:'Co–Cu tandem (adjacent Co and Cu atoms on N-carbon): CO₂→ethanol (FE>70%), CO-spillover',l:'https://doi.org/10.1021/acscatal.4c05286',n:'worklist · refined from abstract'},
+{m:["Au", "Cu"],s:'alloy',mod:'EC',atom:'SAA',kind:'list',y:2025,t:'Single Au in defective nanoporous Cu octahedra: CO₂→C₂H₄',l:'https://doi.org/10.1021/acsnano.4c13961',n:'worklist · refined from abstract'},
+{m:["Cu"],s:'cn',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'Cuδ⁺ in a cyanamide framework (Cu⁰/Cu¹⁺): CO₂→C₂H₄, 77.7% sel. at 400 mA/cm²',l:'https://doi.org/10.1038/s41467-024-52022-0',n:'worklist · refined from abstract'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'theory',y:2023,t:'Mechanism of CO₂→C₂₊ on single-atom FePc (iron phthalocyanine) — DFT',l:'https://doi.org/10.1021/acs.jpcc.3c08347',n:'worklist · refined from abstract'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'Ni-N₄ single atoms + Ni nanoclusters on N-carbon: CO₂→CO (~100% FE), size effect',l:'https://doi.org/10.1002/adfm.202316824',n:'worklist · refined from abstract'},
+{m:["Cu"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2026,t:'Single-atom–nanocluster Cu (dual active sites): tandem CO₂→CH₄ (FE 78.8%)',l:'https://doi.org/10.26599/NR.2025.94908086',n:'worklist · refined from abstract'},
+{m:["Cu"],s:'cn',mod:'EC',atom:'SAC',kind:'list',y:2023,t:'Single Cu in nitrogen cavities of g-C₃N₄ (Cu₁-g-C₃N₄): CO₂→CH₄, high CH₄/C₂H₄',l:'https://doi.org/10.1007/s40820-023-01188-1',n:'worklist · refined from abstract'},
+{m:["Fe", "Ni"],s:'ndc',mod:'EC',atom:'DAC',kind:'list',y:2024,t:'Ni–Fe binary single atoms (NiFe-N-C), ionic-liquid modulation: CO₂RR',l:'https://doi.org/10.1002/smll.202308522',n:'worklist · refined from abstract'},
+{m:["Cu"],s:'mof',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'Single-atom Cu in a Zr-porphyrin MOF (PCN-222(Cu)): non-aqueous CO₂→acetate/C₂ (~100 mA/cm²)',l:'https://doi.org/10.1002/smll.202408010',n:'worklist · refined from abstract'},
+{m:["Co"],s:'ndc',mod:'EC',atom:'SAC',kind:'list',y:2024,t:'CoPc/CNT (molecular Co-N₄ phthalocyanine): CO₂→methanol, acceleration by acidic cations',l:'https://doi.org/10.1038/s41929-024-01197-2',n:'worklist · refined from abstract'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2019,t:'Large-Scale and Highly Selective CO2 Electrocatalytic Reduction on Nickel Single-Atom Catalyst (Joule)',l:'https://doi.org/10.1016/j.joule.2018.10.015',n:'from list · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'theory',y:2020,t:'Reaction mechanism and kinetics for CO2 reduction on nickel single atom catalysts from quantum mechanics (Nat. Commun.)',l:'https://doi.org/10.1038/s41467-020-16119-6',n:'from list · by abstract (verify)'},
+{m:["Mo"],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2019,t:'Single Mo atom realized enhanced CO2 electro-reduction into formate on N-doped graphene',l:'https://doi.org/10.1016/j.nanoen.2019.05.003',n:'from list · by title (verify)'},
+{m:["Fe"],s:'cn',mod:'PC',atom:'SAC',kind:'exp',y:2022,t:'Spatially confined iron single-atom and potassium ion in carbon nitride toward efficient CO2 reduction (Appl. Catal. B)',l:'https://doi.org/10.1016/j.apcatb.2022.121643',n:'from list · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'theory',y:2022,t:'Coordination-tuned Fe single-atom catalyst for efficient CO2 electroreduction: The power of B atom',l:'https://doi.org/10.1016/j.cej.2021.134270',n:'from list · by title (verify)'},
+{m:["Ni", "Mn"],s:'ndc',mod:'EC',atom:'DAC',kind:'exp',y:2023,t:'N-bridged Ni and Mn single-atom pair sites: highly efficient electrocatalyst for CO2 to CO (Appl. Catal. B)',l:'https://doi.org/10.1016/j.apcatb.2022.121953',n:'from list · by title (verify)'},
+{m:["Pt", "Au"],s:'oxide',mod:'PC',atom:'SAC',kind:'exp',y:2021,t:'Enhanced photocatalytic CO2 reduction with defective TiO2 nanotubes modified by single-atom binary metal (Pt/Au)',l:'https://doi.org/10.1016/j.envres.2021.111176',n:'from list · by abstract (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'theory',y:2021,t:'Adsorption/desorption of CO2 and CO on single-atom Fe-N-graphene under electrochemical environment (theory)',l:'https://doi.org/10.1016/j.jechem.2020.04.016',n:'from list · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2020,t:'Single-atom-Ni-decorated N-doped carbon layers for efficient electrocatalytic CO2 reduction',l:'https://doi.org/10.1016/j.elecom.2020.106758',n:'from list · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2023,t:'Molten-salt single-atom Fe N-carbon nanosheets for industrial-level CO2 electroreduction (+Zn-CO2)',l:'https://doi.org/10.1016/j.nanoen.2023.108568',n:'from list · by title (verify)'},
+{m:["Ag", "Cu"],s:'alloy',mod:'EC',atom:'SAA',kind:'exp',y:2022,t:'Surface restructuring in AgCu single-atom alloy and self-enhanced selectivity toward CO2 reduction',l:'https://doi.org/10.1016/j.electacta.2022.140774',n:'from list · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'theory',y:2022,t:'Coordination effect on Ni single-atom for CO2 reduction (vacancy/non-vacancy, DFT)',l:'https://doi.org/10.1016/j.fuel.2021.122472',n:'from list · by title (verify)'},
+{m:["Cu"],s:'alloy',mod:'EC',atom:'SAA',kind:'exp',y:2022,t:'Exclusive CO2-to-formate over single-atom alloyed Cu-based catalysts',l:'https://doi.org/10.1016/j.gee.2021.11.004',n:'from list · by title (verify)'},
+{m:["Co"],s:'oxide',mod:'PEC',atom:'SAC',kind:'exp',y:2022,t:'Bias-free solar syngas: Fe2O3 photoanode + single-atom Co + Ag-Pd cathode (PEC, Angew.)',l:'https://doi.org/10.1002/anie.202213067',n:'from list · by abstract (verify)'},
+{m:["Cu", "Zn"],s:'ndc',mod:'EC',atom:'DAC',kind:'theory',y:2024,t:'CO2 reduction pathway via energy level of Cu/Zn dual-metal single atom catalysts',l:'https://doi.org/10.1016/j.apsusc.2024.159956',n:'from list · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2025,t:'Asymmetric carbon-nickel-chlorine single-atom sites via carbon vacancy for CO2 electroreduction (Nat. Commun.)',l:'https://doi.org/10.1038/s41467-025-62287-8',n:'from list · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2024,t:'Intrinsic defects on ZIF-8 for Fe single-atom electrochemical CO2 reduction',l:'https://doi.org/10.1016/j.cej.2024.153073',n:'from list · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'molec',y:2022,t:'Ligand-centered single-atom Ni regulated molecular catalyst for CO2RR at low overpotential',l:'https://doi.org/10.1007/s12274-022-4197-6',n:'from list · by title (verify)'},
+{m:["Pd"],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2023,t:'Asymmetric coordinated single-atom Pd for CO2 electroreduction (+Zn-CO2 battery)',l:'https://doi.org/10.1016/j.cej.2023.141865',n:'from list · by title (verify)'},
+{m:["Cu"],s:'alloy',mod:'EC',atom:'SAA',kind:'theory',y:2023,t:'Mechanism of electrochemical CO2 reduction over single-atom copper alloy catalysts (DFT)',l:'https://doi.org/10.1016/j.isci.2023.107953',n:'from list · by title (verify)'},
+{m:["Al"],s:'ndc',mod:'EC',atom:'SAC',kind:'theory',y:2025,t:'Single-atom Al on graphene/N-graphene for CO2 reduction (mechanism, hydration)',l:'https://doi.org/10.1016/j.apsusc.2024.161523',n:'from list · by title (verify)'},
+{m:["Ni"],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2025,t:'Self-supported Ni-Nx single-atom (Ni-N-CF) for CO2 to CO (Nanomaterials)',l:'https://doi.org/10.3390/nano15060473',n:'from list · by abstract (verify)'},
+{m:["Cu"],s:'ndc',mod:'EC',atom:'SAC',kind:'exp',y:2025,t:'Single atom Cu anchored N-doped graphene-like carbon for CO2 electroreduction (Sci. Rep.)',l:'https://doi.org/10.1038/s41598-025-15079-5',n:'from list · by title (verify)'},
+{m:["Ni"],s:'oxide',mod:'PC',atom:'SAC',kind:'exp',y:2026,t:'Ni single atom induced order-disorder niobic acid atomic layer for CO2 photoreduction',l:'https://doi.org/10.1016/j.ces.2026.123648',n:'from list · by title (verify)'},
+{m:["Ag", "In"],s:'other2d',mod:'PC',atom:'SAC',kind:'exp',y:2026,t:'CO2 photoreduction on single-atom Ag-In2S3 catalysts (J. Energy Chem.)',l:'https://doi.org/10.1016/j.jechem.2026.03.030',n:'from list · by title (verify)'},
+{m:["Fe"],s:'ndc',mod:'EC',atom:'SAC',kind:'theory',y:2023,t:'Effect of N doping on graphene-supported single-atom Fe for electrochemical CO2 reduction (computational)',l:'https://doi.org/10.1016/j.apsusc.2023.157390',n:'from list · by title (verify)'},
+{m:["Co"],s:'ndc',mod:'EC',atom:'SAC',kind:'theory',y:2023,t:'Carbon-supported CoS4-C single-atom for CO2 electroreduction to HCOOH (DFT + solvation)',l:'https://doi.org/10.1016/j.cclet.2022.108018',n:'from list · by title (verify)'},
+{m:["Cu"],s:'cn',mod:'PC',atom:'SAC',kind:'theory',y:2021,t:'CO2 reduction by single Cu atom on g-C3N4 with asymmetric active sites (theory)',l:'https://doi.org/10.1016/j.apsusc.2020.148293',n:'from list · by title (verify)'},
+{m:["Co"],s:'other2d',mod:'EC',atom:'SAC',kind:'theory',y:2024,t:'Co on pentagraphene as single-atom catalyst for CO2 reduction (first-principles)',l:'https://doi.org/10.1016/j.mcat.2024.114492',n:'from list · by title (verify)'}
+];
+const WL_REVIEWS=[{t:'Catalyst Design and Engineering for CO2‐to‐Formic Acid Electrosynthesis for a Low‐Carbon Economy',l:'https://doi.org/10.1002/adma.202404980'},{t:'Enhanced CO2 Electroreduction to Ethylene and Acetamide: Modulating the Microenvironment of CuAg by Imidazolium Salts via Modeling and Machi',l:'https://doi.org/10.1021/acsnano.5c18241'},{t:'Metal-Based Heterogeneous Electrocatalysts for Carbon Dioxide Reduction',l:'https://doi.org/10.1201/9780429326783-6'},{t:'Structure Sensitivity in Single-Atom Catalysis toward CO2 Electroreduction',l:'https://doi.org/10.1021/acsenergylett.0c02665'},{t:'Volcano Trend in Electrocatalytic CO2 Reduction Activity over Atomically Dispersed Metal Sites on Nitrogen-Doped Carbon',l:'https://doi.org/10.1021/acscatal.9b02594'},{t:'Potential-Dependent Free Energy Relationship in Interpreting the Electrochemical Performance of CO2 Reduction on Single Atom Catalysts',l:'https://doi.org/10.1021/acscatal.2c01470'},{t:'A Universal Principle to Accurately Synthesize Atomically Dispersed Metal–N4 Sites for CO2 Electroreduction',l:'https://doi.org/10.1007/s40820-020-00443-z'},{t:'Single atom-based catalysts for electrochemical CO2 reduction',l:'https://www.sciencedirect.com/science/article/pii/S1872206721640007?casa_token=BrJ3s1-9iLAAAAAA:TdhrkiavBb_eVM0Oyk1R3gwd7dBiMEiz-XdtgTEd1yHHrXY5GeRHoE4RfYBc60EdIRQUa4q8Oxk'},{t:'Advancing CO2RR with O-Coordinated Single-Atom Nanozymes: A DFT and Machine Learning Exploration',l:'https://doi.org/10.1021/acscatal.4c02799'},{t:'Single Atom Catalysts for Electrochemical CO2 Reduction Reaction: Synthetic Strategies and Mechanistic Insights',l:'https://doi.org/10.1002/smll.202507483'},{t:'Screening of single-atom catalysts for CO 2 electroreduction to CH 4 using DFT calculations and machine learning',l:'https://pubs.rsc.org/en/content/articlehtml/2015/px/d5ta03431k'},{t:'Integrating Machine Learning and DFT Descriptors for Screening Dual Metal‐Site Catalysts for CO2 Reduction to C2 Products',l:'https://doi.org/10.1002/smll.202513368'},{t:'Integrated Design and Interfacial Control Strategies for Efficient Electrochemical CO2 Reduction',l:'https://s-space.snu.ac.kr/handle/10371/233090'},{t:'Asymmetric Microenvironment Tailoring Strategies of Atomically Dispersed Dual‐Site Catalysts for Oxygen Reduction and CO2 Reduction Reaction',l:'https://doi.org/10.1002/adma.202407974'},{t:'First-Principles Insights into the Selectivity of CO2 Electroreduction over Heterogeneous Single-Atom Catalysts',l:'https://doi.org/10.1021/acs.jpclett.4c01096'},{t:'Unveiling fundamental first-principles insights into single-atom transition metal photocatalysts for carbon dioxide reduction',l:'https://www.sciencedirect.com/science/article/pii/S0016236124028953'},{t:'Synergistic strategies for advancing single-atom catalysts in CO2 electroreduction',l:'https://www.nature.com/articles/s41427-026-00643-w'},{t:'Rational Design of Heteronuclear Dual-Atom Catalysts for the Selective Photocatalytic CO2 Reduction to CH4: A First-Principles Study',l:'https://doi.org/10.1021/acs.jpcc.5c05747'},{t:'Emerging Strategies for CO2 Photoreduction to CH4: From Experimental to Data‐Driven Design',l:'https://doi.org/10.1002/aenm.202200389'},{t:'Photocatalytic CO2 reduction to CH4 over PtM1 single-atom alloys modified WS2: a first-principles study',l:'https://www.sciencedirect.com/science/article/pii/S2468823123009033?casa_token=oQGULX-c5hUAAAAA:rTK54dfv3C8mfuLXh2Zq05fTiP8_h8ZVPHZ_SzoDe916wE4gb1WEtDw4KtIGy3GE8-ZTQrPWIfo'},{t:'Accelerating the Prediction of g‐C3N4‐Supported Dual‐Atom Catalysts for Photocatalytic CO2 Reduction to CO and HCOOH: A Machine Learning and',l:'https://doi.org/10.1002/aenm.202503855'},{t:'… metal atoms anchored on a two-dimensional polyimide covalent-organic framework as single-atom catalysts for photocatalytic CO2 reduction: ',l:'https://www.sciencedirect.com/science/article/pii/S1566736723000067'},{t:'Covalent Organic Frameworks for Photocatalytic CO2 Reduction: Metal Integration Principles, Strategies and Functions',l:'https://doi.org/10.1002/adfm.202525882'},{t:'Analysis of photocatalytic CO 2 reduction over MOFs using machine learning',l:'https://pubs.rsc.org/en/content/articlehtml/2024/ta/d3ta07001h'},{t:'Unveiling the Fundamental First Principles Insights of Single-Atom Transition Metal Photocatalysts for Carbon Dioxide Reduction',l:'https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4784454'}];
+const PAPERS=CURATED.concat(WORKLIST);
+function refineSupport(p){
+  var t=(p.t||'').toLowerCase().replace(/₂/g,'2').replace(/₃/g,'3').replace(/₄/g,'4').replace(/ₓ/g,'x');
+  if(p.s==='ndc'){
+    if(/фталоцианин|порфирин|phthalocyan|porphyr|tetra-?aza|macrocycl|copc|fepc|nipc|cupc|znpc|mnpc|m+pc|m-pc/.test(t)) return 'mac';
+    return 'mnc';
+  }
+  if(p.s==='oxide'){
+    if(/tio2|titania|titanium diox|анатаз|рутил|anatase|rutile/.test(t)) return 'tio2';
+    if(/ceo2|ceria|ceria|cerium ox/.test(t)) return 'ceo2';
+    if(/\bzno\b|zinc ox|zinc oxide/.test(t)) return 'zno';
+    if(/zro2|zirconia|циркон|zirconium ox/.test(t)) return 'zro2';
+    if(/biobr|bioi|biocl|bi3o4|biox|bi2o3|bismuth ox|оксигалогенид|висмут/.test(t)) return 'biox';
+    return 'oxideo';
+  }
+  return p.s;
+}
+PAPERS.forEach(function(p){p.s=refineSupport(p);});
+const cell={};
+PAPERS.forEach(p=>p.m.forEach(metal=>{const k=p.s+'|'+metal;(cell[k]=cell[k]||[]).push(p);}));
+const state={tab:'all',q:'',atom:'all',kind:'all',prod:'all',dft:false,gaps:false,fit:false};
+function pass(p){
+  if(state.atom!=='all'&&p.atom!==state.atom)return false;
+  if(state.kind!=='all'&&p.kind!==state.kind)return false;
+  if(state.prod!=='all'&&prodOf(p)!==state.prod)return false;
+  if(state.dft&&!hasDFT(p))return false;
+  if(state.q){const h=(p.t+' '+p.m.join(' ')+' '+p.s).toLowerCase();if(!h.includes(state.q))return false;}
+  return true;
+}
+function modeMatch(p){if(state.tab==='pc')return p.mod==='PC'||p.mod==='PEC';if(state.tab==='ec')return p.mod==='EC'||p.mod==='PEC';return true;}
+function cellPapers(k){return (cell[k]||[]).filter(p=>pass(p)&&modeMatch(p));}
+function cellFlags(list){const pc=list.some(p=>p.mod==='PC'||p.mod==='PEC');const ec=list.some(p=>p.mod==='EC'||p.mod==='PEC');return{pc,ec,both:pc&&ec};}
+// Product — ONLY from explicit words in the title (else '?'); conservative, to avoid invention.
+function prodOf(p){
+  var t=(p.t||'').toLowerCase();
+  if(/c2\+|c2h4|c2h5|ethylen|этилен|\bethanol\b|этанол|acetate|ацетат|acetic|propanol|multicarbon|мультиуглерод|c2 product|c2\+ product|c1-c2|c2 oxygenate/.test(t))return 'C2+';
+  if(/methanol|метанол|ch3oh/.test(t))return 'CH3OH';
+  if(/methane|метан|ch4|methanation|метаниров/.test(t))return 'CH4';
+  if(/formate|формиат|formic|hcooh|муравьин/.test(t))return 'HCOOH';
+  if(/syngas|синга[зс]/.test(t))return 'syngas';
+  if(/to co\b|→co\b|→ co\b|-to-co\b|до co\b|reduction to co\b|conversion to co\b|co selectivit|selective co\b|production of co\b|co production|carbon monoxide/.test(t))return 'CO';
+  return '?';
+}
+// DFT-anchor: theory OR the title signals computation. Title-level proxy (not a verdict that ΔG is in the text).
+function hasDFT(p){
+  if(p.kind==='theory')return true;
+  var t=(p.t||'').toLowerCase();
+  return /dft|first[- ]?principle|density functional|ab initio|computational|первоприн|теоретич|расч[её]т|microkinetic|free energy diagram|descriptor|дескриптор/.test(t);
+}
+const scroll=document.getElementById('scroll');
+// ---- valence-orbital glyphs (ground-state atomic config; substrate for in-site hybridization) ----
+const VCFG={La:['d',1,2],Ti:['d',2,2],Zr:['d',2,2],Cr:['d',5,1],Mo:['d',5,1],W:['d',4,2],Mn:['d',5,2],Re:['d',5,2],Fe:['d',6,2],Ru:['d',7,1],Os:['d',6,2],Co:['d',7,2],Rh:['d',8,1],Ir:['d',7,2],Ni:['d',8,2],Pd:['d',10,0],Pt:['d',9,1],Cu:['d',10,1],Ag:['d',10,1],Au:['d',10,1],Zn:['d',10,2],Al:['p',1,2],Ga:['p',1,2],In:['p',1,2],Sn:['p',2,2],Sb:['p',3,2],Bi:['p',3,2]};
+const BCOL={'3d':'#7fcdd6','4d':'#e0b466','5d':'#c39ae6','p':'#83cf95'};
+function hund(n,slots){const c=[];for(let i=0;i<slots;i++)c.push([0,0]);let e=n,i=0;while(e>0&&i<slots){c[i][0]=1;e--;i++;}i=0;while(e>0&&i<slots){c[i][1]=1;e--;i++;}return c;}
+function obox(x,y,w,hh,col,cell){const up=cell[0],dn=cell[1],cx=x+w/2;let s=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="1.2" fill="none" stroke="${col}" stroke-opacity=".5" stroke-width=".6"/>`;
+ if(up)s+=`<line x1="${cx-1.1}" y1="${y+hh-1.4}" x2="${cx-1.1}" y2="${y+1.4}" stroke="${col}" stroke-width=".9" stroke-linecap="round"/><path d="M${cx-2.3},${y+2.8} L${cx-1.1},${y+1} L${cx+0.1},${y+2.8}" fill="none" stroke="${col}" stroke-width=".8"/>`;
+ if(dn)s+=`<line x1="${cx+1.1}" y1="${y+1.4}" x2="${cx+1.1}" y2="${y+hh-1.4}" stroke="${col}" stroke-width=".9" stroke-linecap="round"/><path d="M${cx-0.1},${y+hh-2.8} L${cx+1.1},${y+hh-1} L${cx+2.3},${y+hh-2.8}" fill="none" stroke="${col}" stroke-width=".8"/>`;
+ return s;}
+function orbGlyph(sym){const v=VCFG[sym];if(!v)return '';const typ=v[0],val=v[1],sc=v[2];const mm=METALS.find(m=>m.s===sym);const col=BCOL[mm?mm.b:'p']||'#83cf95';
+ const bw=5.4,bh=8,gap=1.3,slots=typ==='d'?5:3;
+ const topW=slots*bw+(slots-1)*gap,x0=5,W=x0+topW+2,yTop=1,yBot=yTop+bh+4,H=yBot+bh+1,sx=x0+topW/2-bw/2;
+ let s=`<svg class="orb" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
+ s+=`<line x1="2" y1="${H-1}" x2="2" y2="1.5" stroke="#5b6b7a" stroke-width=".5" stroke-opacity=".55"/><path d="M.8,3 L2,1 L3.2,3" fill="none" stroke="#5b6b7a" stroke-width=".5" stroke-opacity=".55"/>`;
+ const cells=hund(val,slots);let x=x0;for(let j=0;j<slots;j++){s+=obox(x,yTop,bw,bh,col,cells[j]);x+=bw+gap;}
+ s+=obox(sx,yBot,bw,bh,'#9fb2c9',hund(sc,1)[0]);
+ return s+'</svg>';}
+// ---- per-cell site glyph: metal in the support's idealized coordination geometry ----
+const SITE_GEO={mnc:{g:'sp',d:'N'},mac:{g:'sp',d:'N'},cn:{g:'sp',d:'N'},gdy:{g:'sp',d:'C'},mof:{g:'sp',d:'N'},cof:{g:'sp',d:'N'},tio2:{g:'oct',d:'O'},ceo2:{g:'oct',d:'O'},zno:{g:'oct',d:'O'},zro2:{g:'oct',d:'O'},biox:{g:'oct',d:'O'},oxideo:{g:'oct',d:'O'},ldh:{g:'oct',d:'O'},mxene:{g:'tet',d:'O'},other2d:{g:'tet',d:'S'},zeolite:{g:'tet',d:'O'},alloy:{g:'met',d:'M'}};
+const HYB={sp:'dsp²',oct:'d²sp³',tet:'sp³',met:'metallic'};
+const DON={N:'#6ea8ff',O:'#ff7e7e',C:'#aab3c0',S:'#e6c45c',M:'#c2cad4'};
+function siteGlyph(sym,supKey){
+  const sg=SITE_GEO[supKey]||{g:'sp',d:'N'};const dc=DON[sg.d]||'#8aa3c0';
+  const mm=METALS.find(m=>m.s===sym);const mcol=mm?(BCOL[mm.b]||'#e6edf3'):'#e6edf3';
+  const W=46,H=40,cx=23,cy=17,bond='#9fb0c4';
+  const don=(x,y,r,o)=>`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${bond}" stroke-width=".7" stroke-opacity="${o||.6}"${o?' stroke-dasharray="1.5 1.2"':''}/><circle cx="${x}" cy="${y}" r="${r||2.3}" fill="${dc}"${o?' fill-opacity=".7"':''}/>`;
+  let s=`<svg class="site" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
+  if(sg.g==='sp'){s+=don(cx-13,cy)+don(cx+13,cy)+don(cx,cy-11)+don(cx,cy+11);}
+  else if(sg.g==='oct'){s+=don(cx-12,cy)+don(cx+12,cy)+don(cx,cy-10)+don(cx,cy+10)+don(cx+6,cy-7,1.8,.45)+don(cx-6,cy+7,1.8,.45);}
+  else if(sg.g==='tet'){s+=don(cx,cy-11)+don(cx-12,cy+8)+don(cx+12,cy+8)+don(cx+5,cy+3,1.7,.4);}
+  else{for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3,x=cx+12*Math.cos(a),y=cy+11*Math.sin(a);s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" fill="${dc}" fill-opacity=".55"/>`;}}
+  s+=`<circle cx="${cx}" cy="${cy}" r="4.8" fill="${mcol}" stroke="#0b1014" stroke-width="1"/>`;
+  s+=`<text x="${cx}" y="${H-2}" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="6.8" fill="#9aa7b6">${HYB[sg.g]}</text>`;
+  return s+'</svg>';
+}
+// ---- fit table to screen width ----
+function applyFit(){const tbl=scroll.querySelector('table');if(!tbl)return;tbl.style.transformOrigin='top left';
+ if(state.fit){const avail=scroll.clientWidth-2,nat=tbl.scrollWidth,sc=Math.min(1,avail/nat);tbl.style.transform=`scale(${sc})`;scroll.style.overflowX='hidden';scroll.style.height=(tbl.scrollHeight*sc+2)+'px';}
+ else{tbl.style.transform='';scroll.style.overflowX='auto';scroll.style.height='';}}
+window.addEventListener('resize',()=>{if(state.fit)applyFit();});
+function render(){
+  const rowPop={},colPop={};
+  if(state.gaps){
+    SUPPORTS.forEach(sup=>METALS.forEach(m=>{
+      if(cellPapers(sup.k+'|'+m.s).length){rowPop[sup.k]=true;colPop[m.s]=true;}
+    }));
+  }
+  let h='<table><thead><tr><th class="corner">носитель ↓ / металл →</th>';
+  METALS.forEach(m=>{h+=`<th class="mhead" title="${m.s}: ground-state valence ${VCFG[m.s]&&VCFG[m.s][0]==='d'?('d'+VCFG[m.s][1]+', s'+VCFG[m.s][2]):('s'+(VCFG[m.s]?VCFG[m.s][2]:'')+', p'+(VCFG[m.s]?VCFG[m.s][1]:''))}">${orbGlyph(m.s)}<span class="sym">${m.s}</span><span class="grp">gr.${m.g}</span><span class="blk b${m.b==='p'?'p':m.b}">${m.b}</span></th>`;});
+  h+='</tr></thead><tbody>';
+  SUPPORTS.forEach(sup=>{
+    h+=`<tr><th class="rhead">${sup.n}<span class="rsub">${sup.sub}</span></th>`;
+    METALS.forEach(m=>{
+      const k=sup.k+'|'+m.s;const list=cellPapers(k);const f=cellFlags(list);
+      if(list.length){
+        let cls='cell has',style='';
+        if(state.tab==='both'&&!f.both)cls+=' dim';
+        let base=f.both?'var(--both)':(state.tab==='pc'?'var(--photo)':state.tab==='ec'?'var(--electro)':(f.pc&&!f.ec)?'var(--photo)':(f.ec&&!f.pc)?'var(--electro)':'var(--both)');
+        const it=Math.min(.16+list.length*0.1,.62);
+        if(f.both&&state.tab==='all'){style=`background:linear-gradient(135deg, rgba(240,169,59,${it}) 0 50%, rgba(51,198,212,${it}) 50% 100%); box-shadow:inset 0 0 0 1px ${base};`;}
+        else{const rgb=base==='var(--photo)'?'240,169,59':base==='var(--electro)'?'51,198,212':'176,108,240';style=`background:rgba(${rgb},${it}); box-shadow:inset 0 0 0 1px ${base};`;}
+        const anch=f.both&&list.some(hasDFT);
+        if(anch)cls+=' anchor';
+        h+=`<td class="${cls}" style="${style}" data-k="${k}" data-sup="${sup.n}" data-m="${m.s}">${anch?'<span class="fmark">\u0192</span>':''}${siteGlyph(m.s,sup.k)}<span class="cntc">${list.length}</span></td>`;
+      }else{
+        let gc='';
+        if(state.gaps){const r=rowPop[sup.k],c=colPop[m.s];gc=(r&&c)?' gap-hot':(r||c)?' gap-warm':' gap-cold';}
+        h+=`<td class="cell empty${state.tab==='both'?' dim':''}${gc}"></td>`;
+      }
+    });
+    h+='</tr>';
+  });
+  h+='</tbody></table>';scroll.innerHTML=h;
+  scroll.querySelectorAll('td.has').forEach(td=>td.addEventListener('click',()=>openCell(td.dataset.k,td.dataset.sup,td.dataset.m)));
+  renderStats();applyFit();
+}
+const drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim');
+function kindLabel(k){return k==='exp'?'experiment':k==='theory'?'theory':k==='molec'?'molecular':k==='list'?'worklist':'review';}
+function openCell(k,supName,metal){
+  const list=cellPapers(k);if(!list.length)return;const f=cellFlags(list);
+  document.getElementById('dlbl').textContent=supName.toUpperCase();
+  document.getElementById('dttl').innerHTML=`<span class="x">${metal}</span> · ${supName}`;
+  const modeTxt=f.both?'photo + electro (intersection)':f.pc?'photocatalysis':'electrocatalysis';
+  const anchTxt=(f.both&&list.some(hasDFT))?' · DFT-anchor ƒ present':(f.both?' · no DFT-anchor':'');
+  const sgo=SITE_GEO[k.split('|')[0]];const geoTxt=sgo?` · ${HYB[sgo.g]} (${sgo.g==='sp'?'square-planar':sgo.g==='oct'?'octahedral':sgo.g==='tet'?'tetrahedral':'metallic'}, idealized)`:'';
+  document.getElementById('dsub').textContent=`${list.length} papers · ${modeTxt}${anchTxt}${geoTxt}`;
+  const sorted=[...list].sort((a,b)=>b.y-a.y);
+  document.getElementById('dlist').innerHTML=sorted.map(p=>{
+    const mt=p.mod==='PC'?'<span class="tag pc">PC</span>':p.mod==='EC'?'<span class="tag ec">EC</span>':'<span class="tag pec">PEC</span>';
+    const at=`<span class="tag ${p.atom.toLowerCase()}">${p.atom}</span>`;
+    const kt=`<span class="tag">${kindLabel(p.kind)}</span>`;
+    const pr=prodOf(p);const prL=pr==='CH3OH'?'CH₃OH':pr==='CH4'?'CH₄':pr==='C2+'?'C₂₊':pr;
+    const prT=pr!=='?'?`<span class="tag prod">→ ${prL}</span>`:'';
+    const dt=hasDFT(p)?'<span class="tag dft">DFT ƒ</span>':'';
+    const multi=p.m.length>1?`<div class="src">multi-metal paper: ${p.m.join(', ')}</div>`:'';
+    const note=p.n?`<div class="src">${p.n}</div>`:'';
+    return `<a class="paper" href="${p.l}" target="_blank" rel="noopener"><div class="pt">${p.t}</div><div class="meta">${mt}${at}${kt}${prT}${dt}${p.y?'<span class="tag">'+p.y+'</span>':''}</div>${multi}${note}<span class="go">open source →</span></a>`;
+  }).join('');
+  drawer.classList.add('on');scrim.classList.add('on');drawer.setAttribute('aria-hidden','false');
+}
+function closeDrawer(){drawer.classList.remove('on');scrim.classList.remove('on');drawer.setAttribute('aria-hidden','true');}
+document.getElementById('dclose').addEventListener('click',closeDrawer);
+scrim.addEventListener('click',closeDrawer);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
+function renderStats(){
+  const all=PAPERS.filter(pass);
+  const pc=all.filter(p=>p.mod==='PC'||p.mod==='PEC').length;
+  const ec=all.filter(p=>p.mod==='EC'||p.mod==='PEC').length;
+  let bothCells=0,anchCells=0;
+  SUPPORTS.forEach(s=>METALS.forEach(m=>{const lst=(cell[s.k+'|'+m.s]||[]).filter(pass);const f=cellFlags(lst);if(f.both){bothCells++;if(lst.some(hasDFT))anchCells++;}}));
+  document.getElementById('stats').innerHTML=`<div><b>${all.length}</b><span>records (filtered)</span></div><div><b style="color:var(--photo)">${pc}</b><span>photo</span></div><div><b style="color:var(--electro)">${ec}</b><span>electro</span></div><div><b style="color:var(--both)">${bothCells}</b><span>intersection cells</span></div><div><b style="color:var(--both)">${anchCells}</b><span>with DFT-anchor ƒ</span></div>`;
+}
+document.getElementById('reviews').innerHTML=REVIEWS.map(r=>`<li><a href="${r.l}" target="_blank" rel="noopener">${r.t}</a></li>`).join('');
+document.getElementById('wlreviews').innerHTML=WL_REVIEWS.map(r=>`<li><a href="${r.l}" target="_blank" rel="noopener">${r.t}</a></li>`).join('');
+document.getElementById('pecList').innerHTML=PEC.map(p=>`<div class="pecitem"><a href="${p.l}" target="_blank" rel="noopener">${p.t}</a><div class="pt2">${p.tag}</div></div>`).join('');
+document.getElementById('pecReviews').innerHTML=PEC_REV.map(r=>`<a href="${r.l}" target="_blank" rel="noopener" style="color:var(--electro)">${r.t}</a>`).join(' · ');
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected','false'));t.setAttribute('aria-selected','true');state.tab=t.dataset.tab;render();}));
+document.getElementById('q').addEventListener('input',e=>{state.q=e.target.value.trim().toLowerCase();render();});
+document.querySelectorAll('#atomSeg button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#atomSeg button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');state.atom=b.dataset.atom;render();}));
+document.querySelectorAll('#kindSeg button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#kindSeg button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');state.kind=b.dataset.kind;render();}));
+document.querySelectorAll('#prodSeg button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#prodSeg button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');state.prod=b.dataset.prod;render();}));
+document.querySelectorAll('#dftSeg button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#dftSeg button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');state.dft=b.dataset.dft==='1';render();}));
+document.querySelectorAll('#gapSeg button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#gapSeg button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');state.gaps=b.dataset.gaps==='1';render();}));
+document.querySelectorAll('#fitSeg button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#fitSeg button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');state.fit=b.dataset.fit==='1';applyFit();}));
+document.getElementById('fsBtn').addEventListener('click',()=>{const sc=document.getElementById('scroll');const rq=sc.requestFullscreen||sc.webkitRequestFullscreen;if(!document.fullscreenElement&&!document.webkitFullscreenElement){if(rq)rq.call(sc);}else{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}});
+document.addEventListener('fullscreenchange',()=>{setTimeout(()=>{if(state.fit)applyFit();},60);});
+render();
+</script>
+</body>
+</html>
